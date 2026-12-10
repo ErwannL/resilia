@@ -73,12 +73,22 @@ publie l'artifact `resilia-demo` (vidéo et captures).
 - **Profils CSV bancaires approximatifs** : BNP Paribas, Société Générale, Crédit
   Agricole, LCL, Boursorama, Crédit Mutuel/CIC sont reconstitués de mémoire, non
   validés sur de vrais exports. Un format générique par heuristique sert de repli.
-- **Pas d'OCR** : les PDF scannés (images) sont refusés ; seul un PDF contenant du
-  texte est lu.
+- **OCR local, limites réelles** : les PDF scannés et les photos/captures (JPG, PNG,
+  WEBP) sont lus dans le navigateur avec tesseract.js (français), sans aucun envoi.
+  La qualité dépend du scan : en dessous d'environ 150 dpi, avec reflets, flou ou
+  page penchée, des chiffres sont mal lus (un montant faux est possible : relisez
+  les transactions importées). Les pages doivent être droites (pas de redressement
+  automatique). Le traitement est lent : de quelques secondes à plusieurs dizaines
+  de secondes par page selon l'appareil, et c'est plus lent sur mobile. Au premier
+  usage le navigateur télécharge le moteur (environ 4,7 Mo, moins avec la compression du serveur : cœur
+  WebAssembly et données de langue, servis par l'application elle-même), puis le
+  met en cache. Testé uniquement sur des scans fictifs générés (texte net, mise en
+  page simple) ; les vrais relevés (logos, fonds colorés, tableaux denses)
+  ne sont pas validés. Photos limitées à 3200 px de côté (réduites au-delà).
 - **PDF atypiques** : les colonnes Débit/Crédit séparées, le passage d'année
   (décembre → janvier) et les milliers avec espace sont gérés, mais seulement
   testés sur des PDF fictifs générés ; une mise en page très différente
-  (en-têtes absents, colonnes fusionnées, texte en image) peut être mal lue.
+  (en-têtes absents, colonnes fusionnées) peut être mal lue.
 - **Montants variables : détection prudente** : une facture au montant changeant
   (énergie, forfait téléphonique) est retenue si les dates sont très régulières
   et si la variation reste modérée (coefficient de variation ≤ 35 %). Au-delà,

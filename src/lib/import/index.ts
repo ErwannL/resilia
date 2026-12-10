@@ -1,6 +1,6 @@
 import { parseCsvBytes } from './parseCsv';
 import { parsePdfBytes } from './pdf';
-import { ImportError, type ImportResult, type Transaction } from './types';
+import { ImportError, type ImportOptions, type ImportResult, type Transaction } from './types';
 
 export * from './types';
 export { maskSensitive } from './mask';
@@ -20,17 +20,22 @@ function checkSize(file: File): void {
 }
 
 /** Point d'entrée : lit un fichier choisi par l'utilisateur, sans aucun accès réseau. */
-export async function importFile(file: File): Promise<ImportResult> {
+export async function importFile(file: File, options: ImportOptions = {}): Promise<ImportResult> {
   checkSize(file);
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (bytes.length === 0) throw new ImportError('FICHIER_VIDE', 'Le fichier est vide.');
   const name = file.name.toLowerCase();
   const isPdf = name.endsWith('.pdf') || file.type === 'application/pdf' || startsWithPdfMagic(bytes);
-  if (isPdf) return parsePdfBytes(bytes);
+  if (isPdf) return parsePdfBytes(bytes, options);
+  const mime = imageMime(file, bytes);
+  if (mime) {
+    const { ocrImage } = await import('./ocr');
+    return ocrImage(bytes, mime, options);
+  }
   if (name.endsWith('.csv') || name.endsWith('.txt') || file.type.startsWith('text/')) {
     return parseCsvBytes(bytes);
   }
-  throw new ImportError('FORMAT_NON_SUPPORTE', 'Format non pris en charge : choisissez un fichier .csv ou .pdf.');
+  throw new ImportError('FORMAT_NON_SUPPORTE', 'Format non pris en charge : choisissez un fichier .csv, .pdf ou une image (.jpg, .png, .webp).');
 }
 
 const normalizeLabel = (s: string): string =>
@@ -81,22 +86,45 @@ export function mergeImportResults(results: ImportResult[]): ImportResult {
 }
 
 /** Importe plusieurs relevés d'un coup et les fusionne (tri par date, doublons inter-fichiers supprimés). */
-export async function importFiles(files: File[]): Promise<ImportResult> {
+export async function importFiles(files: File[], options: ImportOptions = {}): Promise<ImportResult> {
   if (files.length === 0) throw new ImportError('FICHIER_VIDE', 'Aucun fichier sélectionné.');
   if (files.length > MAX_FILES) {
     throw new ImportError('TROP_DE_FICHIERS', `Trop de fichiers : ${MAX_FILES} au maximum à la fois (${files.length} sélectionnés).`);
   }
   for (const f of files) checkSize(f);
   const results: ImportResult[] = [];
-  for (const f of files) {
+  const { onProgress } = options;
+  for (const [i, f] of files.entries()) {
     try {
-      results.push(await importFile(f));
+      const relay: ImportOptions =
+        onProgress === undefined
+          ? {}
+          : {
+              onProgress: (p) =>
+                onProgress(
+                  files.length > 1
+                    ? { stage: `Fichier ${i + 1}/${files.length} · ${p.stage}`, ratio: (i + p.ratio) / files.length }
+                    : p,
+                ),
+            };
+      results.push(await importFile(f, relay));
     } catch (e) {
       if (e instanceof ImportError && files.length > 1) throw new ImportError(e.code, `${f.name} : ${e.message}`);
       throw e;
     }
   }
   return mergeImportResults(results);
+}
+
+/** Type MIME d'une image JPG/PNG/WEBP reconnue (signature, sinon extension ou type déclaré), sinon null. */
+function imageMime(file: File, b: Uint8Array): string | null {
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png';
+  if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) {
+    return 'image/webp';
+  }
+  if (/\.(jpe?g|png|webp)$/.test(file.name.toLowerCase()) || /^image\/(jpeg|png|webp)$/.test(file.type)) return file.type || 'image/png';
+  return null;
 }
 
 function startsWithPdfMagic(b: Uint8Array): boolean {

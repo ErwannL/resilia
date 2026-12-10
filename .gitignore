@@ -8,3 +8,5 @@ test-results
 demo/output
 demo/*.webm
 *.webm
+
+public/ocr

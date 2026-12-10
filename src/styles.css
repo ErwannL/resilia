@@ -587,6 +587,14 @@ a.button {
 .status p {
   margin: 0;
 }
+.status progress {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  height: 0.6rem;
+  margin-top: 0.5rem;
+  accent-color: var(--ok);
+}
 .error {
   background: rgba(255, 92, 147, 0.1);
   color: #ffd1de;

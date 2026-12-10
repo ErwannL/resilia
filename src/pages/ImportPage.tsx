@@ -1,5 +1,5 @@
 import { useId, useState, type DragEvent } from 'react';
-import { importFiles, ImportError, type Transaction } from '../lib/import';
+import { importFiles, ImportError, type ImportProgress, type Transaction } from '../lib/import';
 import { TransactionList } from '../components/TransactionList';
 import { DetectedSubscriptions } from '../components/DetectedSubscriptions';
 import { HeroThreads } from '../components/HeroThreads';
@@ -13,11 +13,11 @@ interface Props {
 
 type Status =
   | { kind: 'idle' }
-  | { kind: 'loading' }
+  | { kind: 'loading'; progress: ImportProgress | null }
   | { kind: 'error'; message: string }
   | { kind: 'ok'; profileName: string };
 
-const FALLBACK_ERROR = 'Ce fichier est illisible. Vérifiez qu’il s’agit bien d’un relevé .csv ou .pdf.';
+const FALLBACK_ERROR = 'Ce fichier est illisible. Vérifiez qu’il s’agit bien d’un relevé .csv, .pdf ou d’une photo (.jpg, .png, .webp).';
 
 export function ImportPage({ transactions, onTransactions }: Props) {
   const inputId = useId();
@@ -28,9 +28,9 @@ export function ImportPage({ transactions, onTransactions }: Props) {
   async function handleFiles(list: FileList | File[] | null | undefined) {
     const files = list ? Array.from(list) : [];
     if (files.length === 0) return;
-    setStatus({ kind: 'loading' });
+    setStatus({ kind: 'loading', progress: null });
     try {
-      const res = await importFiles(files);
+      const res = await importFiles(files, { onProgress: (progress) => setStatus({ kind: 'loading', progress }) });
       onTransactions(res.transactions);
       setStatus({ kind: 'ok', profileName: res.profileName });
       window.scrollTo({ top: 0 });
@@ -41,7 +41,7 @@ export function ImportPage({ transactions, onTransactions }: Props) {
   }
 
   async function trySample() {
-    setStatus({ kind: 'loading' });
+    setStatus({ kind: 'loading', progress: null });
     try {
       const { buildSampleTransactions } = await import('../lib/fixtures/sample');
       onTransactions(buildSampleTransactions());
@@ -86,20 +86,20 @@ export function ImportPage({ transactions, onTransactions }: Props) {
             className="file-input"
             type="file"
             multiple
-            accept=".csv,.pdf,text/csv,application/pdf"
+            accept=".csv,.pdf,.jpg,.jpeg,.png,.webp,text/csv,application/pdf,image/*"
             onChange={(e) => {
               void handleFiles(e.target.files);
               e.target.value = '';
             }}
           />
           <label htmlFor={inputId} className="button">
-            Choisir un fichier (.csv ou .pdf)
+            Choisir un fichier (.csv, .pdf ou photo)
           </label>
           <button type="button" className="button ghost" onClick={() => void trySample()}>
             Essayer avec un relevé fictif
           </button>
         </div>
-        <p className="formats">CSV · BNP · SG · CA · LCL · BoursoBank · CM-CIC · PDF texte</p>
+        <p className="formats">CSV · BNP · SG · CA · LCL · BoursoBank · CM-CIC · PDF texte · PDF scanné · photo (OCR)</p>
       </div>
     </div>
   );
@@ -107,7 +107,18 @@ export function ImportPage({ transactions, onTransactions }: Props) {
   const feedback = (
     <>
       <div aria-live="polite" className="status">
-        {status.kind === 'loading' && <p>Lecture du fichier…</p>}
+        {status.kind === 'loading' && (
+          <>
+            <p>{status.progress?.stage ?? 'Lecture du fichier…'}</p>
+            {status.progress && (
+              <progress
+                max={100}
+                value={Math.round(status.progress.ratio * 100)}
+                aria-label="Progression de la lecture optique"
+              />
+            )}
+          </>
+        )}
         {status.kind === 'ok' && transactions && (
           <p>
             {transactions.length} transactions importées{status.profileName ? ` (${status.profileName})` : ''}.

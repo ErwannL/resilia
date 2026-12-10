@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "tsx scripts/copy-ocr-assets.ts",
     "dev": "vite",
+    "prebuild": "tsx scripts/copy-ocr-assets.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "lint": "eslint .",
@@ -12,7 +14,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "demo": "playwright test -c demo/playwright.demo.config.ts",
-    "fixtures": "tsx scripts/generate-fixtures.ts"
+    "fixtures": "tsx scripts/generate-fixtures.ts",
+    "fixtures:ocr": "tsx scripts/generate-ocr-fixtures.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
@@ -20,10 +23,13 @@
     "@fontsource-variable/unbounded": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
     "@pdf-lib/fontkit": "^1.1.1",
+    "@tesseract.js-data/fra": "^1.0.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

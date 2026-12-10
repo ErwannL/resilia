@@ -1,6 +1,6 @@
 import { maskSensitive } from './mask';
 import { parseAmount, parseDate } from './normalize';
-import { ImportError, type ImportResult, type Transaction } from './types';
+import { ImportError, type ImportOptions, type ImportResult, type Transaction } from './types';
 
 export interface PdfTextItem {
   str: string;
@@ -264,13 +264,22 @@ export async function parsePdfWith(lib: PdfJsLike, data: Uint8Array): Promise<Im
   return { transactions, profile: 'pdf', profileName: 'PDF texte (JJ/MM libellé montant)' };
 }
 
-/** Version navigateur : charge pdf.js à la demande avec son worker empaqueté par Vite. */
-export async function parsePdfBytes(bytes: Uint8Array): Promise<ImportResult> {
+/**
+ * Version navigateur : charge pdf.js à la demande avec son worker empaqueté par Vite.
+ * Un PDF sans texte (scan) bascule sur l'OCR local, chargé lui aussi à la demande.
+ */
+export async function parsePdfBytes(bytes: Uint8Array, options: ImportOptions = {}): Promise<ImportResult> {
   if (bytes.length === 0) throw new ImportError('FICHIER_VIDE', 'Le fichier est vide.');
   const [lib, worker] = await Promise.all([
     import('pdfjs-dist'),
     import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
   ]);
   lib.GlobalWorkerOptions.workerSrc = worker.default;
-  return parsePdfWith(lib as unknown as PdfJsLike, bytes);
+  try {
+    return await parsePdfWith(lib as unknown as PdfJsLike, bytes);
+  } catch (e) {
+    if (!(e instanceof ImportError) || e.code !== 'PDF_SCANNE') throw e;
+    const { ocrPdf } = await import('./ocr');
+    return ocrPdf(lib as unknown as import('./ocr').PdfRenderLib, bytes, options);
+  }
 }

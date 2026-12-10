@@ -88,15 +88,15 @@ describe('importFiles', () => {
   });
 
   it('indique quel fichier est en cause quand l’un échoue', async () => {
-    const err = await importFiles([csv('ok.csv', [STREAM_SEP]), new File(['x'], 'photo.png', { type: 'image/png' })]).catch(
+    const err = await importFiles([csv('ok.csv', [STREAM_SEP]), new File(['x'], 'animation.gif', { type: 'image/gif' })]).catch(
       (e: unknown) => e,
     );
     expect(err).toMatchObject({ code: 'FORMAT_NON_SUPPORTE' });
-    expect((err as ImportError).message).toContain('photo.png');
+    expect((err as ImportError).message).toContain('animation.gif');
   });
 
   it('un seul fichier : le message d’erreur reste inchangé', async () => {
-    const err = await importFiles([new File(['x'], 'photo.png', { type: 'image/png' })]).catch((e: unknown) => e);
-    expect((err as ImportError).message).toBe('Format non pris en charge : choisissez un fichier .csv ou .pdf.');
+    const err = await importFiles([new File(['x'], 'animation.gif', { type: 'image/gif' })]).catch((e: unknown) => e);
+    expect((err as ImportError).message).toBe('Format non pris en charge : choisissez un fichier .csv, .pdf ou une image (.jpg, .png, .webp).');
   });
 });
