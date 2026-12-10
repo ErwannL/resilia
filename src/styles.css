@@ -1182,6 +1182,12 @@ tr.is-cancelled th {
   flex: none;
   color: var(--uv);
 }
+.vault details {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+}
 .vault summary {
   cursor: pointer;
   list-style: none;

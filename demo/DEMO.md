@@ -68,6 +68,20 @@ publie l'artifact `resilia-demo` (vidéo et captures).
 ### Après « Effacer les données »
 ![Données effacées](screenshots/14-donnees-effacees.png)
 
+### Lecture optique (OCR) d'un relevé scanné fictif, 100 % locale
+![OCR en cours](screenshots/15-ocr-progression.png)
+![OCR terminé](screenshots/16-ocr-resultat.png)
+
+### Plusieurs relevés d'un coup (CSV + PDF)
+![Import de plusieurs fichiers](screenshots/17-import-plusieurs-fichiers.png)
+
+### Coffre local chiffré (facultatif, avec consentement)
+![Proposition du coffre](screenshots/18-coffre-proposition.png)
+![Coffre verrouillé après rechargement](screenshots/19-coffre-verrouille.png)
+
+### Lettre télécom : base légale citée avec sa source officielle, e-mail préparé
+![Lettre télécom](screenshots/20-lettre-telecom-source.png)
+
 ## Ce qui ne marche pas encore
 
 - **Profils CSV bancaires approximatifs** : BNP Paribas, Société Générale, Crédit
@@ -117,13 +131,14 @@ publie l'artifact `resilia-demo` (vidéo et captures).
 - **Police des PDF limitée au latin** : le bilan et la lettre en PDF embarquent Inter (sous-ensemble latin). Accents, « € » et puces s'affichent ; les flèches et symboles absents de la police sont remplacés (« -> », « OK »), et les écritures non latines (japonais, cyrillique, grec, latin étendu rare) sont remplacées par « […] » dans le PDF.
 - **Pas d'envoi recommandé intégré** : la lettre se télécharge (.txt, PDF), s'imprime ou ouvre l'application de messagerie via un lien `mailto:` (pièce jointe à ajouter à la main, lien raccourci si trop long). L'envoi en recommandé (avec accusé de réception) relève d'un service payant tiers non intégré : RÉSILIA se contente de rappeler ce conseil de preuve.
 - **Aucun déploiement public** : l'application ne tourne qu'en local ou en CI ; la mise en ligne attend les mentions légales (carte Orqea #314).
-- **Navigateurs** : les e2e et l'audit d'accessibilité (axe, WCAG AA) tournent en CI sur Chromium, Firefox et WebKit (moteur de Safari) en version récente ; les versions anciennes (jusqu'à 5 ans) et Safari iOS réel ne sont pas testés automatiquement.
-
-
+- **Navigateurs** : les e2e et l'audit d'accessibilité (axe, WCAG AA) tournent en CI sur Chromium, Firefox et WebKit (moteur de Safari) en version récente ; les versions anciennes (jusqu'à 5 ans) et Safari iOS réel ne sont pas testés automatiquement. L'OCR n'est testé de bout en bout que sur des fixtures nettes.
 - **Coffre chiffré optionnel, désactivé par défaut** : sans action de l'utilisateur,
   tout reste en mémoire et un rechargement efface tout. Un coffre local (IndexedDB,
   AES-GCM, phrase secrète) existe sur consentement explicite. Phrase perdue = données
   perdues (irrécupérables, il faut réimporter), et pas de synchronisation entre
-  appareils. La démo scénarisée n'illustre pas le coffre (couvert par `e2e/vault.spec.ts`).
-- **Données de démo uniques** : la démo n'illustre que le profil BNP fictif ; les
-  autres profils et le PDF sont couverts par les tests, pas par les captures.
+  appareils.
+  Le coffre est un instantané : les coches faites après l'enregistrement ne sont pas
+  réécrites (supprimer puis réenregistrer).
+- **Captures limitées** : la démo illustre le CSV BNP fictif, un PDF texte, un PDF
+  scanné et le relevé d'exemple ; les autres profils bancaires sont couverts par les
+  tests unitaires, pas par les captures.
