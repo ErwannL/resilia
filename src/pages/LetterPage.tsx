@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import '../styles-letter.css';
 import { buildLetter, CONTRACT_TYPE_LABELS, CONTRACT_TYPES, DISCLAIMER, LetterInputError, type ContractType } from '../lib/letter';
 import { MIN_CONFIDENCE } from '../lib/detect/types';
 import { useHashParams } from '../router';
@@ -41,6 +40,10 @@ export function LetterPage() {
     try {
       setLetter(buildLetter({ merchant, fullName, address, customerRef, serviceAddress, effectiveDate, reason, contractType, tacitRenewal }));
       setErrors([]);
+      // Sur petit écran, l'aperçu est sous le formulaire : on l'amène à l'écran.
+      if (window.matchMedia('(max-width: 60rem)').matches) {
+        requestAnimationFrame(() => document.getElementById('letter-title')?.scrollIntoView({ block: 'start' }));
+      }
     } catch (err) {
       setLetter(null);
       setErrors(err instanceof LetterInputError ? err.errors : ['Erreur inattendue.']);
@@ -70,13 +73,17 @@ export function LetterPage() {
 
   return (
     <section className="letter-page">
-      <h1>Lettre de résiliation</h1>
-      <p className="lead">Remplissez le formulaire : la lettre est générée dans votre navigateur. Rien n’est envoyé.</p>
-      <p className="disclaimer" role="note">
-        <strong>{DISCLAIMER}</strong> Vérifiez les conditions de votre contrat avant l’envoi.
-      </p>
+      <header className="page-head reveal">
+        <span className="kicker">Générateur local</span>
+        <h1>Lettre de résiliation</h1>
+        <p className="lead">Remplissez le formulaire : la lettre est générée dans votre navigateur. Rien n’est envoyé.</p>
+        <p className="disclaimer" role="note">
+          <strong>{DISCLAIMER}</strong> Vérifiez les conditions de votre contrat avant l’envoi.
+        </p>
+      </header>
 
-      <form className="letter-form" onSubmit={onSubmit} noValidate>
+      <div className="letter-layout">
+      <form className="letter-form glass reveal d1" onSubmit={onSubmit} noValidate>
         {useSelect && (
           <div className="field">
             <label htmlFor="l-merchant-select">Abonnement détecté</label>
@@ -152,19 +159,32 @@ export function LetterPage() {
         <button type="submit" className="button">Générer la lettre</button>
       </form>
 
-      {letter && (
+      <div className="letter-preview reveal d2">
+      {letter ? (
         <section className="letter-result" aria-labelledby="letter-title">
           <h2 id="letter-title">Votre lettre</h2>
-          <pre className="letter-text" aria-label="Texte de la lettre">{letter}</pre>
-          <p className="disclaimer print-only">{DISCLAIMER}</p>
+          <div className="paper" key={letter}>
+            <pre className="letter-text" aria-label="Texte de la lettre">{letter}</pre>
+            <p className="disclaimer print-only">{DISCLAIMER}</p>
+          </div>
           <div className="letter-actions">
             <button type="button" className="button" onClick={copy}>Copier</button>
-            <button type="button" className="button" onClick={download}>Télécharger (.txt)</button>
-            <button type="button" className="button" onClick={() => window.print()}>Imprimer</button>
+            <button type="button" className="button ghost" onClick={download}>Télécharger (.txt)</button>
+            <button type="button" className="button ghost" onClick={() => window.print()}>Imprimer</button>
           </div>
           <p className="status" role="status">{status}</p>
         </section>
+      ) : (
+        <div className="paper-empty">
+          <p>
+            Votre lettre apparaîtra ici, prête à copier, télécharger ou imprimer.
+            <br />
+            <span className="muted small">La base légale n’est citée que lorsqu’elle est certaine ; sinon : « À vérifier ».</span>
+          </p>
+        </div>
       )}
+      </div>
+      </div>
     </section>
   );
 }

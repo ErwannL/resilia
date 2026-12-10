@@ -1,15 +1,17 @@
-import '../styles-letter.css';
 
 const TODO = '[À compléter par l’éditeur]';
 
 export function LegalNoticePage() {
   return (
     <section className="legal-page">
-      <h1>Mentions légales</h1>
+      <header className="page-head reveal">
+        <span className="kicker">Informations légales</span>
+        <h1>Mentions légales</h1>
       <p className="disclaimer" role="note">
         Les champs ci-dessous doivent être complétés par l’éditeur avant toute mise en ligne publique.
       </p>
-
+      </header>
+      <div className="prose glass reveal d1">
       <h2>Éditeur du site</h2>
       <ul>
         <li>Nom ou raison sociale : <span className="todo">{TODO}</span></li>
@@ -42,6 +44,7 @@ export function LegalNoticePage() {
         RÉSILIA est un outil d’aide. Les lettres générées sont des modèles : <strong>ce modèle n’est pas un conseil
         juridique</strong>. Vérifiez toujours les conditions de votre contrat.
       </p>
+    </div>
     </section>
   );
 }

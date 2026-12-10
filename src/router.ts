@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 
 export const ROUTES = [
-  { path: '/', label: 'Import' },
-  { path: '/tableau', label: 'Tableau de bord' },
-  { path: '/lettre', label: 'Lettre de résiliation' },
-  { path: '/mentions-legales', label: 'Mentions légales' },
-  { path: '/confidentialite', label: 'Confidentialité' },
+  { path: '/', label: 'Analyse', nav: true },
+  { path: '/tableau', label: 'Tableau de bord', nav: true },
+  { path: '/lettre', label: 'Lettre de résiliation', nav: true },
+  { path: '/mentions-legales', label: 'Mentions légales', nav: false },
+  { path: '/confidentialite', label: 'Confidentialité', nav: false },
 ] as const;
 
 export type RoutePath = (typeof ROUTES)[number]['path'];

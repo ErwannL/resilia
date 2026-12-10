@@ -1,16 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ImportPage } from './pages/ImportPage';
-import { Placeholder } from './pages/Placeholder';
 import { LetterPage } from './pages/LetterPage';
 import { LegalNoticePage } from './pages/LegalNoticePage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { SiteFooter } from './components/SiteFooter';
+import { LogoMark } from './components/Logo';
 import { ROUTES, useHashRoute } from './router';
 import type { Transaction } from './lib/import';
 import { detectSubscriptions } from './lib/detect';
 import { DashboardPage } from './pages/DashboardPage';
 import { PrivacyBanner } from './components/PrivacyBanner';
 import { DetectionContext } from './state/DetectionContext';
+
+/** Halo qui suit le pointeur sur les surfaces `.spot` (décoratif, sans effet si le pointeur est absent). */
+function useSpotlight(): void {
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const target = e.target instanceof Element ? e.target.closest<HTMLElement>('.spot') : null;
+      if (!target) return;
+      const r = target.getBoundingClientRect();
+      target.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      target.style.setProperty('--my', `${e.clientY - r.top}px`);
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, []);
+}
 
 export function App() {
   const route = useHashRoute();
@@ -21,13 +36,15 @@ export function App() {
   const [toCancel, setToCancel] = useState<ReadonlySet<string>>(new Set());
   const mainRef = useRef<HTMLElement>(null);
   const first = useRef(true);
+  useSpotlight();
 
   useEffect(() => {
     if (first.current) {
       first.current = false;
       return;
     }
-    mainRef.current?.focus();
+    window.scrollTo({ top: 0 });
+    mainRef.current?.focus({ preventScroll: true });
   }, [route]);
 
   const toggleCancel = (id: string) =>
@@ -43,20 +60,34 @@ export function App() {
     window.location.hash = '#/';
   };
 
-  const current = ROUTES.find((r) => r.path === route);
-
   return (
     <DetectionContext.Provider value={detection}>
-      <a className="skip-link" href="#contenu" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}>
+      <div className="aurora" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+      <div className="grid-lines" aria-hidden="true" />
+      <div className="grain" aria-hidden="true" />
+
+      <a
+        className="skip-link"
+        href="#contenu"
+        onClick={(e) => {
+          e.preventDefault();
+          mainRef.current?.focus();
+        }}
+      >
         Aller au contenu
       </a>
       <header className="site-header">
         <a className="brand" href="#/" aria-label="RÉSILIA, accueil">
+          <LogoMark />
           RÉSILIA
         </a>
         <nav aria-label="Navigation principale">
           <ul>
-            {ROUTES.map((r) => (
+            {ROUTES.filter((r) => r.nav).map((r) => (
               <li key={r.path}>
                 <a href={`#${r.path}`} aria-current={r.path === route ? 'page' : undefined}>
                   {r.label}
@@ -68,9 +99,7 @@ export function App() {
       </header>
       <PrivacyBanner onClear={clearAll} />
       <main id="contenu" ref={mainRef} tabIndex={-1}>
-        {route === '/' ? (
-          <ImportPage transactions={transactions} onTransactions={setTransactions} />
-        ) : route === '/tableau' ? (
+        {route === '/tableau' ? (
           <DashboardPage toCancel={toCancel} onToggle={toggleCancel} />
         ) : route === '/lettre' ? (
           <LetterPage />
@@ -79,7 +108,7 @@ export function App() {
         ) : route === '/confidentialite' ? (
           <PrivacyPage />
         ) : (
-          <Placeholder title={current?.label ?? ''} />
+          <ImportPage transactions={transactions} onTransactions={setTransactions} />
         )}
       </main>
       <SiteFooter />

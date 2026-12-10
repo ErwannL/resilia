@@ -8,7 +8,7 @@ function formatDate(iso: string): string {
 
 export function TransactionList({ transactions }: { transactions: Transaction[] }) {
   return (
-    <div className="table-wrap" role="region" aria-label="Transactions importées" tabIndex={0}>
+    <div className="table-wrap tall" role="region" aria-label="Transactions importées" tabIndex={0}>
       <table>
         <caption>Transactions importées</caption>
         <thead>

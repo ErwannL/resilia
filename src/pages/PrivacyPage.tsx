@@ -1,13 +1,15 @@
-import '../styles-letter.css';
 
 export function PrivacyPage() {
   return (
     <section className="legal-page">
-      <h1>Confidentialité</h1>
+      <header className="page-head reveal">
+        <span className="kicker">Vos données</span>
+        <h1>Confidentialité</h1>
       <p className="lead">
         RÉSILIA fonctionne entièrement dans votre navigateur. Vos relevés bancaires ne quittent jamais votre appareil.
       </p>
-
+      </header>
+      <div className="prose glass reveal d1">
       <h2>Traitement 100 % local</h2>
       <p>
         L’import (CSV ou PDF), la lecture des relevés, la détection des abonnements et la génération des lettres sont
@@ -61,6 +63,7 @@ export function PrivacyPage() {
       <p>
         Responsable du traitement et contact : <span className="todo">[À compléter par l’éditeur]</span>.
       </p>
+    </div>
     </section>
   );
 }

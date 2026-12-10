@@ -15,7 +15,7 @@ function saveBlob(content: BlobPart, type: string, filename: string): void {
 
 function frDay(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
-  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1)),
   );
 }
@@ -37,13 +37,21 @@ export function DashboardPage({ toCancel, onToggle }: Props) {
   if (!detection) {
     return (
       <section>
-        <h1>Tableau de bord</h1>
-        <p data-testid="etat-vide">Aucun relevé importé pour le moment : le tableau de bord se remplit après l’import.</p>
-        <p>
-          <a className="button" href="#/">
-            Importer un relevé
-          </a>
-        </p>
+        <header className="page-head reveal">
+          <span className="kicker">Tableau de bord</span>
+          <h1>Tableau de bord</h1>
+        </header>
+        <div className="paper-empty glass reveal d1">
+          <div>
+            <p className="zero-bytes" aria-hidden="true">
+              0,00 €<small>en attente d’un relevé</small>
+            </p>
+            <p data-testid="etat-vide">Aucun relevé importé pour le moment : le tableau de bord se remplit après l’import.</p>
+            <a className="button" href="#/">
+              Importer un relevé
+            </a>
+          </div>
+        </div>
       </section>
     );
   }
@@ -78,29 +86,32 @@ export function DashboardPage({ toCancel, onToggle }: Props) {
 
   return (
     <section aria-labelledby="dash-titre">
-      <h1 id="dash-titre">Tableau de bord</h1>
+      <header className="page-head reveal">
+        <span className="kicker">Vos abonnements, chiffrés</span>
+        <h1 id="dash-titre">Tableau de bord</h1>
+      </header>
 
-      <dl className="summary" aria-label="Récapitulatif">
-        <div>
+      <dl className="summary reveal d1" aria-label="Récapitulatif">
+        <div className="glass spot">
           <dt>Coût mensuel</dt>
           <dd data-testid="total-mensuel">{formatEuro(totals.monthly)}</dd>
         </div>
-        <div>
+        <div className="glass spot">
           <dt>Coût annuel</dt>
           <dd data-testid="total-annuel">{formatEuro(totals.yearly)}</dd>
         </div>
-        <div className="highlight">
+        <div className="glass spot highlight">
           <dt>Économies possibles par an</dt>
           <dd data-testid="economies">{formatEuro(savings.total)}</dd>
         </div>
       </dl>
-      <p className="muted">
+      <p className="savings-detail">
         Économies : doublons remboursables {formatEuro(savings.duplicates)} + surcoût annuel des hausses de prix{' '}
         {formatEuro(savings.priceIncreases)} + abonnements à résilier {formatEuro(savings.cancelled)}.
       </p>
 
       {rows.length > 0 && (
-        <div className="actions-bar">
+        <div className="actions-bar glass">
           <label htmlFor="lead-days">
             Me rappeler{' '}
             <select id="lead-days" value={leadDays} onChange={(e) => setLeadDays(Number(e.target.value))}>
@@ -130,7 +141,7 @@ export function DashboardPage({ toCancel, onToggle }: Props) {
       {rows.length === 0 ? (
         <p>Aucun abonnement détecté dans ce relevé.</p>
       ) : (
-        <div className="table-wrap" role="region" aria-label="Abonnements par coût annuel" tabIndex={0}>
+        <div className="table-wrap stack-table" role="region" aria-label="Abonnements par coût annuel" tabIndex={0}>
           <table className="dash-table">
             <caption>Abonnements triés par coût annuel</caption>
             <thead>
@@ -149,17 +160,17 @@ export function DashboardPage({ toCancel, onToggle }: Props) {
               {rows.map((r) => {
                 const checkId = `resilier-${r.id}`;
                 return (
-                  <tr key={r.id} data-testid={`ligne-${r.id}`}>
+                  <tr key={r.id} data-testid={`ligne-${r.id}`} className={toCancel.has(r.id) ? 'is-cancelled' : undefined}>
                     <th scope="row">
                       {r.merchant}
-                      <span className="muted small"> · {PERIOD_LABELS[r.period]}</span>
+                      <span className="period">{PERIOD_LABELS[r.period]}</span>
                     </th>
-                    <td className="num">{formatEuro(r.monthlyCost)}</td>
-                    <td className="num">{formatEuro(r.yearlyCost)}</td>
-                    <td data-testid={`echeance-${r.id}`}>
-                      <time dateTime={r.nextDate}>{frDay(r.nextDate)}</time>
+                    <td className="num" data-label="Mensuel">{formatEuro(r.monthlyCost)}</td>
+                    <td className="num" data-label="Annuel">{formatEuro(r.yearlyCost)}</td>
+                    <td data-testid={`echeance-${r.id}`} data-label="Échéance">
+                      <time className="nowrap" dateTime={r.nextDate}>{frDay(r.nextDate)}</time>
                     </td>
-                    <td>
+                    <td data-label="Part">
                       <div className="bar-row">
                         <div className="bar-track" aria-hidden="true">
                           <div className="bar-fill" style={{ width: `${r.barPercent}%` }} />
@@ -167,7 +178,7 @@ export function DashboardPage({ toCancel, onToggle }: Props) {
                         <span className="bar-label">{formatEuro(r.yearlyCost)}</span>
                       </div>
                     </td>
-                    <td>
+                    <td data-label="Résilier">
                       <label htmlFor={checkId} className="check">
                         <input
                           id={checkId}
@@ -178,12 +189,12 @@ export function DashboardPage({ toCancel, onToggle }: Props) {
                         Je veux résilier<span className="sr-only"> {r.merchant}</span>
                       </label>
                     </td>
-                    <td>
+                    <td data-label="Lettre">
                       <a className="button small-button" href={letterHref(r.merchant)}>
                         Générer la lettre<span className="sr-only"> pour {r.merchant}</span>
                       </a>
                     </td>
-                    <td>
+                    <td data-label="Rappel">
                       <button
                         type="button"
                         className="button secondary small-button"
