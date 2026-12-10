@@ -43,10 +43,10 @@ test('affiche une alerte pour un fichier invalide', async ({ page }) => {
   await expect(page.getByRole('table', { name: 'Transactions importées' })).toHaveCount(0);
 });
 
-test('aucune requête réseau externe pendant un import', async ({ page }) => {
+test('aucune requête réseau externe pendant un import', async ({ page, baseURL }) => {
   const external: string[] = [];
   page.on('request', (r) => {
-    if (!r.url().startsWith('http://localhost:4173') && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) external.push(r.url());
+    if (!r.url().startsWith(baseURL ?? 'http://localhost:4173') && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) external.push(r.url());
   });
   await page.goto('/');
   await page.getByLabel(/Choisir un fichier/).setInputFiles(fixture('releve-lcl.csv'));
