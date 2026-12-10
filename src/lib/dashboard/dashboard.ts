@@ -1,4 +1,4 @@
-import { MIN_CONFIDENCE, type DetectionResult, type Period, type Subscription } from '../detect';
+import { ALERT_LABELS, MIN_CONFIDENCE, type DetectionResult, type Period, type Subscription } from '../detect';
 import { maskSensitive } from '../import';
 
 const eurFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
@@ -32,6 +32,12 @@ export interface DashboardRow {
   /** Part du coût annuel maximal, 0 à 100 (pour les barres). */
   barPercent: number;
   confidence: number;
+  /** Dernier montant prélevé (euros). */
+  lastAmount: number;
+  /** Prochaine échéance estimée (ISO AAAA-MM-JJ). */
+  nextDate: string;
+  /** Libellés des alertes (hausse de prix, doublon, essai payant). */
+  alerts: string[];
 }
 
 export function buildRows(result: DetectionResult): DashboardRow[] {
@@ -45,6 +51,9 @@ export function buildRows(result: DetectionResult): DashboardRow[] {
     yearlyCost: round2(s.yearlyCost),
     barPercent: max > 0 ? Math.max(2, Math.round((s.yearlyCost / max) * 100)) : 0,
     confidence: s.confidence,
+    lastAmount: round2(s.lastAmount),
+    nextDate: s.nextDate,
+    alerts: [...new Set(s.signals.flatMap((sig) => (sig.type === 'subscription' ? [] : [ALERT_LABELS[sig.type]])))],
   }));
 }
 

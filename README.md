@@ -37,3 +37,7 @@ Les profils de banques (BNP Paribas, Société Générale, Crédit Agricole, LCL
 Boursorama, Crédit Mutuel/CIC) sont des **approximations** à valider sur de
 vrais exports. Un format générique par heuristique sert de repli. Le PDF doit
 contenir du texte (pas d'OCR).
+
+## Rappels et bilan PDF
+
+Sur `#/tableau`, chaque abonnement affiche sa prochaine échéance estimée et un bouton « Ajouter un rappel » qui télécharge un fichier `.ics` (délai de 1, 3 ou 7 jours). « Exporter le bilan (PDF) » génère un PDF dans le navigateur avec pdf-lib. Tout est créé localement par Blob : aucune notification, aucun stockage, rien d’envoyé. Les dates sont des estimations (dernier prélèvement + périodicité).

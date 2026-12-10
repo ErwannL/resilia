@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const fixture = (name: string) => fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
@@ -53,4 +54,37 @@ test('mobile 390×844 : aucun débordement horizontal', async ({ page }) => {
   await expect(page.getByTestId('total-annuel')).toBeVisible();
   const { sw, cw } = await page.evaluate(() => ({ sw: document.body.scrollWidth, cw: document.body.clientWidth }));
   expect(sw).toBeLessThanOrEqual(cw);
+});
+
+test('rappels .ics et bilan PDF téléchargeables', async ({ page }) => {
+  await importBnp(page);
+  await expect(page.locator('[data-testid^="echeance-"]').first()).toContainText(/\d{4}/);
+  await expect(page.getByText(/n’envoie aucune notification/)).toBeVisible();
+
+  const read = async (d: import('@playwright/test').Download) => readFile(await d.path(), 'latin1');
+
+  await page.getByLabel(/Me rappeler/).selectOption('7');
+  const [ics] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /Ajouter un rappel.*GymPlus/i }).click(),
+  ]);
+  expect(ics.suggestedFilename()).toMatch(/\.ics$/);
+  const icsText = await read(ics);
+  expect(icsText.startsWith('BEGIN:VCALENDAR')).toBe(true);
+  expect(icsText).toContain('TRIGGER:-P7D');
+
+  const [all] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Tous les rappels (.ics)' }).click(),
+  ]);
+  expect((await read(all)).match(/BEGIN:VEVENT/g)?.length).toBeGreaterThan(1);
+
+  const [pdf] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Exporter le bilan (PDF)' }).click(),
+  ]);
+  expect(pdf.suggestedFilename()).toBe('bilan-resilia.pdf');
+  const pdfText = await read(pdf);
+  expect(pdfText.startsWith('%PDF')).toBe(true);
+  expect(pdfText).not.toContain('FR7630004000031234567890143');
 });
