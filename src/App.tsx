@@ -10,6 +10,7 @@ import type { Transaction } from './lib/import';
 import { detectSubscriptions } from './lib/detect';
 import { DashboardPage } from './pages/DashboardPage';
 import { PrivacyBanner } from './components/PrivacyBanner';
+import { VaultPanel } from './components/VaultPanel';
 import { DetectionContext } from './state/DetectionContext';
 
 /** Halo qui suit le pointeur sur les surfaces `.spot` (décoratif, sans effet si le pointeur est absent). */
@@ -29,11 +30,13 @@ function useSpotlight(): void {
 
 export function App() {
   const route = useHashRoute();
-  // Les transactions restent en mémoire uniquement : jamais stockées, jamais envoyées.
+  // Les transactions restent en mémoire, jamais envoyées. Seul le coffre chiffré OPTIONNEL (consentement) les persiste.
   const [transactions, setTransactions] = useState<Transaction[] | null>(null);
   const detection = useMemo(() => (transactions ? detectSubscriptions(transactions) : null), [transactions]);
   // Abonnements cochés « à résilier » : en mémoire uniquement.
   const [toCancel, setToCancel] = useState<ReadonlySet<string>>(new Set());
+  const [vaultPresent, setVaultPresent] = useState(false);
+  const [deletePrompt, setDeletePrompt] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const first = useRef(true);
   useSpotlight();
@@ -57,6 +60,7 @@ export function App() {
   const clearAll = () => {
     setTransactions(null);
     setToCancel(new Set());
+    if (vaultPresent) setDeletePrompt(true);
     window.location.hash = '#/';
   };
 
@@ -98,6 +102,18 @@ export function App() {
         </nav>
       </header>
       <PrivacyBanner onClear={clearAll} />
+      <VaultPanel
+        transactions={transactions}
+        toCancel={toCancel}
+        onRestore={(p) => {
+          setTransactions(p.transactions);
+          setToCancel(new Set(p.toCancel));
+        }}
+        present={vaultPresent}
+        onPresence={setVaultPresent}
+        deletePrompt={deletePrompt}
+        onDeletePrompt={setDeletePrompt}
+      />
       <main id="contenu" ref={mainRef} tabIndex={-1}>
         {route === '/tableau' ? (
           <DashboardPage toCancel={toCancel} onToggle={toggleCancel} />

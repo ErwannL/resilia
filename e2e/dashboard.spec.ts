@@ -43,7 +43,7 @@ test('tableau rempli, coche, lettre, effacement', async ({ page }) => {
 
 test('bandeau de confidentialité et CSP présents', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('Vos relevés restent dans votre navigateur. Rien n’est envoyé ni stocké.')).toBeVisible();
+  await expect(page.getByText('Vos relevés restent dans votre navigateur. Rien n’est envoyé, et rien n’est stocké sans votre accord.')).toBeVisible();
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
   expect(csp).toContain("default-src 'self'");
 });
