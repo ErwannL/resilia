@@ -1,4 +1,5 @@
-import { parseCsvBytes } from './parseCsv';
+import { isLegacyExcel } from './csv';
+import { parseCsvBytes, xlsError } from './parseCsv';
 import { parsePdfBytes } from './pdf';
 import { ImportError, type ImportOptions, type ImportResult, type Transaction } from './types';
 
@@ -32,6 +33,7 @@ export async function importFile(file: File, options: ImportOptions = {}): Promi
     const { ocrImage } = await import('./ocr');
     return ocrImage(bytes, mime, options);
   }
+  if (/\.xlsx?$/.test(name) || isLegacyExcel(bytes)) throw xlsError();
   if (name.endsWith('.csv') || name.endsWith('.txt') || file.type.startsWith('text/')) {
     return parseCsvBytes(bytes);
   }

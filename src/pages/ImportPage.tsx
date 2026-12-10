@@ -88,7 +88,7 @@ export function ImportPage({ transactions, onTransactions, onClear }: Props) {
             className="file-input"
             type="file"
             multiple
-            accept=".csv,.pdf,.jpg,.jpeg,.png,.webp,text/csv,application/pdf,image/*"
+            accept=".csv,.xls,.xlsx,.pdf,.jpg,.jpeg,.png,.webp,text/csv,application/pdf,image/*"
             onChange={(e) => {
               void handleFiles(e.target.files);
               e.target.value = '';
@@ -101,7 +101,7 @@ export function ImportPage({ transactions, onTransactions, onClear }: Props) {
             Essayer avec un relevé fictif
           </button>
         </div>
-        <p className="formats">CSV · BNP · SG · CA · LCL · BoursoBank · CM-CIC · PDF texte · PDF scanné · photo (OCR)</p>
+        <p className="formats">CSV · BNP · Société Générale · Crédit Agricole · LCL · BoursoBank · Crédit Mutuel / CIC · La Banque Postale · Caisse d’Épargne / Banque Populaire · Fortuneo · Revolut · PDF texte · PDF scanné · photo (OCR)</p>
       </div>
     </div>
   );

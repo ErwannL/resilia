@@ -48,10 +48,20 @@ aucune règle de réécriture n'est nécessaire.
 
 ## Import : limites connues
 
-Les profils de banques (BNP Paribas, Société Générale, Crédit Agricole, LCL,
-Boursorama, Crédit Mutuel/CIC) sont des **approximations** à valider sur de
-vrais exports. Un format générique par heuristique sert de repli. Les PDF
-texte sont lus directement par pdf.js.
+Banques prises en charge en CSV : BNP Paribas / Hello bank! (export actuel, CSV de
+2018 et ancien export sans en-tête), Société Générale (particuliers et
+professionnels), Crédit Agricole, LCL (sans en-tête), Boursorama / BoursoBank
+(variantes anglaises 2019, 2022, 2024-2026 et variante française), Crédit Mutuel /
+CIC (une ou deux colonnes de montant), La Banque Postale, Caisse d'Épargne /
+Banque Populaire (format actuel et ancien format Caisse d'Épargne), Fortuneo et
+Revolut (anglais et français). Le détail des formats et de leurs sources est dans
+[`docs/formats-bancaires.md`](docs/formats-bancaires.md).
+
+**Ces formats sont reconstitués d'après des sources publiques et n'ont pas été
+validés sur de vrais exports clients** : une banque peut les modifier. Un format
+générique par heuristique sert de repli. Non pris en charge : Qonto, et l'export
+BNP en `.xls` (il faut le réenregistrer en CSV ; RÉSILIA l'indique à l'import).
+Les PDF texte sont lus directement par pdf.js.
 
 ### OCR local (PDF scanné, photo)
 
