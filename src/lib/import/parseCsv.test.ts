@@ -9,19 +9,21 @@ const sortedKeys = (ts: Array<{ date: string; amount: number }>) => ts.map(key).
 
 describe('parseCsvBytes sur les relevés fictifs', () => {
   const fixtures = generateCsvFixtures();
-  it('génère un fichier par profil', () => {
-    expect(fixtures.map((f) => f.profile).sort()).toEqual(
-      ['bnp', 'ca', 'cm-cic', 'boursorama', 'generique', 'lcl', 'sg'].sort(),
-    );
+  it('génère un fichier par format (noms uniques, tous les profils couverts)', () => {
+    expect(new Set(fixtures.map((f) => f.name)).size).toBe(fixtures.length);
+    const ids = new Set(fixtures.map((f) => f.profile));
+    for (const id of ['bnp', 'bnp-ancien', 'sg', 'sg-pro', 'ca', 'lcl', 'boursorama', 'boursorama-fr', 'cm-cic', 'lbp', 'bpce', 'bpce-ancien', 'fortuneo', 'revolut', 'revolut-fr', 'generique']) {
+      expect(ids.has(id), id).toBe(true);
+    }
   });
   for (const f of fixtures) {
-    it(`profil ${f.profile} : bon profil détecté, bon nombre et bons montants`, () => {
+    it(`${f.name} (${f.profile}) : bon profil détecté, bon nombre et bons montants`, () => {
       const res = parseCsvBytes(f.bytes);
       expect(res.profile).toBe(f.profile);
       expect(res.transactions).toHaveLength(expected.length);
       expect(sortedKeys(res.transactions)).toEqual(sortedKeys(expected));
     });
-    it(`profil ${f.profile} : aucun IBAN en clair`, () => {
+    it(`${f.name} (${f.profile}) : aucun IBAN en clair`, () => {
       const res = parseCsvBytes(f.bytes);
       for (const t of res.transactions) expect(t.label).not.toContain(FICTIVE_IBAN);
       expect(res.transactions.some((t) => t.label.includes('FR76 •••• •••• 0143'))).toBe(true);

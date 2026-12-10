@@ -84,3 +84,10 @@ export function detectDelimiter(text: string): Delimiter {
   }
   return best;
 }
+
+/** Classeur Excel : ancien .xls (OLE2, signature D0 CF 11 E0) ou .xlsx (archive zip « PK »). */
+export function isLegacyExcel(b: Uint8Array): boolean {
+  const ole = b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0;
+  const zip = b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04;
+  return ole || zip;
+}

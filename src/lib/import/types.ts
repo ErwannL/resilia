@@ -10,6 +10,7 @@ export interface Transaction {
 export type ImportErrorCode =
   | 'FICHIER_VIDE'
   | 'FORMAT_NON_SUPPORTE'
+  | 'FORMAT_XLS'
   | 'COLONNES_INTROUVABLES'
   | 'AUCUNE_TRANSACTION'
   | 'PDF_SCANNE'
