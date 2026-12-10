@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ImportPage } from './pages/ImportPage';
 import { Placeholder } from './pages/Placeholder';
 import { ROUTES, useHashRoute } from './router';
 import type { Transaction } from './lib/import';
+import { detectSubscriptions } from './lib/detect';
+import { DetectionContext } from './state/DetectionContext';
 
 export function App() {
   const route = useHashRoute();
   // Les transactions restent en mémoire uniquement : jamais stockées, jamais envoyées.
   const [transactions, setTransactions] = useState<Transaction[] | null>(null);
+  const detection = useMemo(() => (transactions ? detectSubscriptions(transactions) : null), [transactions]);
   const mainRef = useRef<HTMLElement>(null);
   const first = useRef(true);
 
@@ -22,7 +25,7 @@ export function App() {
   const current = ROUTES.find((r) => r.path === route);
 
   return (
-    <>
+    <DetectionContext.Provider value={detection}>
       <a className="skip-link" href="#contenu" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}>
         Aller au contenu
       </a>
@@ -52,6 +55,6 @@ export function App() {
       <footer className="site-footer">
         <p>Vos relevés sont traités dans votre navigateur : aucune donnée n’est envoyée.</p>
       </footer>
-    </>
+    </DetectionContext.Provider>
   );
 }

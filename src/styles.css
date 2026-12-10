@@ -48,3 +48,13 @@ thead th { position: sticky; top: 0; background: var(--surface); }
   th, td { padding: .4rem .5rem; }
 }
 @media (prefers-reduced-motion: no-preference) { .button { transition: background .15s; } }
+
+/* Abonnements détectés */
+.detected { margin-top: 2rem; }
+.muted { color: var(--muted); }
+.badges { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.badge { display: inline-block; border: 2px solid currentColor; border-radius: 999px; padding: .1rem .6rem; font-size: .875rem; font-weight: 600; background: #fff; }
+.badge-price_increase { color: #9a3412; }
+.badge-duplicate { color: #6b21a8; }
+.badge-trial_converted { color: #155e75; }
+.alert-list { padding-left: 1.25rem; }

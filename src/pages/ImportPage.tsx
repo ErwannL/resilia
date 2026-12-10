@@ -1,6 +1,8 @@
 import { useId, useState, type DragEvent } from 'react';
 import { importFile, ImportError, type Transaction } from '../lib/import';
 import { TransactionList } from '../components/TransactionList';
+import { DetectedSubscriptions } from '../components/DetectedSubscriptions';
+import { useDetection } from '../state/DetectionContext';
 
 interface Props {
   transactions: Transaction[] | null;
@@ -14,6 +16,7 @@ export function ImportPage({ transactions, onTransactions }: Props) {
   const [status, setStatus] = useState<Status>(
     transactions ? { kind: 'ok', profileName: '' } : { kind: 'idle' },
   );
+  const detection = useDetection();
   const [dragging, setDragging] = useState(false);
 
   async function handleFile(file: File | undefined) {
@@ -83,6 +86,8 @@ export function ImportPage({ transactions, onTransactions }: Props) {
           {status.message}
         </p>
       )}
+
+      {transactions && detection && status.kind !== 'error' && <DetectedSubscriptions result={detection} />}
 
       {transactions && (
         <>
