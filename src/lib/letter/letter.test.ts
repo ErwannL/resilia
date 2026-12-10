@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildLetter, LetterInputError, validateLetterInput, type LetterInput } from './letter';
+import { buildLetter, legalLines, LetterInputError, validateLetterInput, type LetterInput } from './letter';
 import { CONTRACT_TYPES, LEGAL_BY_TYPE } from './legal';
 
 const base: LetterInput = {
@@ -13,7 +13,7 @@ const base: LetterInput = {
 
 describe('buildLetter', () => {
   it('type incertain : « À vérifier » et aucune référence L2', () => {
-    for (const t of ['gym', 'telecom', 'press', 'insurance', 'other'] as const) {
+    for (const t of ['gym', 'press', 'insurance', 'other'] as const) {
       const text = buildLetter({ ...base, contractType: t });
       expect(text).toContain('À vérifier');
       expect(text).not.toContain('L2');
@@ -55,12 +55,21 @@ describe('buildLetter', () => {
 });
 
 describe('table légale', () => {
-  it('seul « online » est certain ; les entrées incertaines ne portent aucune citation', () => {
+  it('seuls « online » et « telecom » sont certains ; les entrées incertaines ne portent aucune citation', () => {
     for (const t of CONTRACT_TYPES) {
       const b = LEGAL_BY_TYPE[t];
-      expect(b.certain).toBe(t === 'online');
+      expect(b.certain).toBe(t === 'online' || t === 'telecom');
+      if (b.certain) expect(b.source).toMatch(/^https:\/\/www\.(service-public\.gouv|arcep)\.fr\//);
       if (!b.certain) expect(b.citation).toBe('');
       expect(b.source).not.toBe('');
     }
+  });
+});
+
+describe('télécom', () => {
+  it('cite L224-39 et le préavis de dix jours', () => {
+    const lines = legalLines('telecom', false);
+    expect(lines.join(' ')).toContain('L224-39');
+    expect(lines.join(' ')).toContain('dix jours');
   });
 });
