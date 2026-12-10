@@ -1,0 +1,39 @@
+# RÉSILIA
+
+Détecte les abonnements oubliés, hausses de prix et doublons dans vos relevés
+bancaires. **100 % dans le navigateur** : aucun backend, aucune donnée envoyée.
+
+## Installation
+
+```bash
+npm ci
+npm run dev        # serveur de développement
+```
+
+## Scripts
+
+| Script | Rôle |
+|---|---|
+| `npm run lint` | ESLint (typescript-eslint) |
+| `npm run typecheck` | `tsc --noEmit` (TypeScript strict) |
+| `npm test` | tests unitaires Vitest |
+| `npm run test:e2e` | tests Playwright (construit puis sert `dist/` sur le port 4173) |
+| `npm run build` | build de production dans `dist/` |
+| `npm run fixtures` | régénère les relevés FICTIFS dans `fixtures/` |
+
+## Variables d'environnement
+
+Aucune. (`PW_CHROMIUM_PATH` est facultative, réservée aux tests e2e.)
+
+## Déploiement
+
+Site statique : publier le contenu de `dist/` sur n'importe quel hébergeur
+statique (GitHub Pages, Netlify, etc.). Le routage utilise le hash (`#/...`),
+aucune règle de réécriture n'est nécessaire.
+
+## Import : limites connues
+
+Les profils de banques (BNP Paribas, Société Générale, Crédit Agricole, LCL,
+Boursorama, Crédit Mutuel/CIC) sont des **approximations** à valider sur de
+vrais exports. Un format générique par heuristique sert de repli. Le PDF doit
+contenir du texte (pas d'OCR).
