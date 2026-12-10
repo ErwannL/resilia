@@ -47,11 +47,30 @@ describe('buildIcs', () => {
     expect(ics.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/);
   });
   it('VEVENT à la date estimée et VALARM N jours avant', () => {
-    expect(ics).toContain('DTSTART;VALUE=DATE:20260131\r\n');
-    expect(ics).toContain('DTEND;VALUE=DATE:20260201\r\n');
+    expect(ics).toContain('DTSTART:20260131T090000\r\n');
+    expect(ics).toContain('DTEND:20260131T091500\r\n');
     expect(ics).toContain('TRIGGER:-P7D\r\n');
     expect(ics).toContain('ACTION:DISPLAY\r\n');
     expect(ics).toContain('SUMMARY:Renouvellement StreamFlix\r\n');
+  });
+  it('événement à heure fixe flottante : ni TZID, ni Z, ni VALUE=DATE', () => {
+    expect(ics).not.toMatch(/DTSTART[;:][^\r]*(TZID|VALUE=DATE|Z\r)/);
+    expect(ics).not.toContain('TZID');
+    expect(ics).toMatch(/^DTSTART:\d{8}T\d{6}$/m);
+  });
+  it('heure du rappel choisie (08:00, 12:00, 18:00) ; alarme à la même heure, N jours avant', () => {
+    for (const [t, hhmm] of [['08:00', '080000'], ['12:00', '120000'], ['18:00', '180000']] as const) {
+      const out = buildIcs([ev], { leadDays: 1, time: t, now: NOW });
+      expect(out).toContain(`DTSTART:20260131T${hhmm}\r\n`);
+      expect(out).toContain('TRIGGER:-P1D\r\n');
+      expect(out).not.toContain('TRIGGER;VALUE=DATE-TIME');
+    }
+  });
+  it('heure invalide : retour à 09:00 ; un événement tardif franchit minuit proprement', () => {
+    expect(buildIcs([ev], { leadDays: 3, time: '25:99', now: NOW })).toContain('DTSTART:20260131T090000');
+    const late = buildIcs([ev], { leadDays: 3, time: '23:55', now: NOW });
+    expect(late).toContain('DTSTART:20260131T235500');
+    expect(late).toContain('DTEND:20260201T001000');
   });
   it('DTSTAMP injecté et UID déterministe', () => {
     expect(ics).toContain('DTSTAMP:20260102T030405Z\r\n');
