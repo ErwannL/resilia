@@ -126,7 +126,7 @@ export function App() {
         ) : route === '/confidentialite' ? (
           <PrivacyPage />
         ) : (
-          <ImportPage transactions={transactions} onTransactions={setTransactions} />
+          <ImportPage transactions={transactions} onTransactions={setTransactions} onClear={clearAll} />
         )}
       </main>
       <SiteFooter />

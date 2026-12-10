@@ -32,6 +32,19 @@ test('lettre type en ligne : cite L215-1-1 ; ?merchant= pré-remplit', async ({ 
   await expect(page.getByLabel('Texte de la lettre')).toContainText('L215-1-1');
 });
 
+test('type de contrat : base légale affichée avec sa source officielle, sinon « À vérifier »', async ({ page }) => {
+  await page.goto('/#/lettre');
+  const select = page.getByLabel('Type de contrat');
+  await select.selectOption('telecom');
+  await expect(page.locator('#l-type-legal')).toContainText('L224-39');
+  await expect(page.getByRole('link', { name: /Vérifier sur la source officielle/ })).toHaveAttribute('href', /^https:\/\/www\.arcep\.fr\//);
+  await select.selectOption('online');
+  await expect(page.getByRole('link', { name: /Vérifier sur la source officielle/ })).toHaveAttribute('href', /^https:\/\/www\.service-public\.gouv\.fr\//);
+  await select.selectOption('insurance');
+  await expect(page.locator('#l-type-legal')).toContainText('À vérifier');
+  await expect(page.getByRole('link', { name: /Vérifier sur la source officielle/ })).toHaveCount(0);
+});
+
 test('champs manquants : message d’erreur', async ({ page }) => {
   await page.goto('/#/lettre');
   await page.getByRole('button', { name: 'Générer la lettre' }).click();

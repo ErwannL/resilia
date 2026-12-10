@@ -98,3 +98,14 @@ test('« Effacer les données » propose de supprimer le coffre', async ({ page 
   await expect(page.getByText('Coffre supprimé de cet appareil.')).toBeVisible();
   expect(await vaultCount(page)).toBe(0);
 });
+
+test('le bouton « Effacer les données » de la page de résultats propose aussi de supprimer le coffre', async ({ page }) => {
+  await loadSample(page);
+  await saveWithConsent(page);
+  await page.getByRole('main').getByRole('button', { name: 'Effacer les données' }).click();
+  await expect(page.getByRole('table', { name: 'Transactions importées' })).toHaveCount(0);
+  await expect(page.getByText(/Supprimer aussi le coffre chiffré/)).toBeVisible();
+  await page.getByRole('button', { name: 'Oui, supprimer le coffre' }).click();
+  await expect(page.getByText('Coffre supprimé de cet appareil.')).toBeVisible();
+  expect(await vaultCount(page)).toBe(0);
+});

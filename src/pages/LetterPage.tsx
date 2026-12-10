@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
-  buildLetter, buildMailto, CONTRACT_TYPE_LABELS, CONTRACT_TYPES, DISCLAIMER, LetterInputError, mailtoSubject, type ContractType,
+  buildLetter, buildMailto, CONTRACT_TYPE_LABELS, CONTRACT_TYPES, DISCLAIMER, LEGAL_BY_TYPE, LetterInputError, mailtoSubject,
+  type ContractType,
 } from '../lib/letter';
 import { MIN_CONFIDENCE } from '../lib/detect/types';
 import { useHashParams } from '../router';
@@ -137,11 +138,17 @@ export function LetterPage() {
         )}
         <div className="field">
           <label htmlFor="l-type">Type de contrat</label>
-          <select id="l-type" value={contractType} onChange={(e) => setContractType(e.target.value as ContractType)}>
+          <select
+            id="l-type"
+            value={contractType}
+            onChange={(e) => setContractType(e.target.value as ContractType)}
+            aria-describedby="l-type-legal"
+          >
             {CONTRACT_TYPES.map((t) => (
               <option key={t} value={t}>{CONTRACT_TYPE_LABELS[t]}</option>
             ))}
           </select>
+          <LegalHint type={contractType} />
         </div>
         <div className="field checkbox">
           <input id="l-tacite" type="checkbox" checked={tacitRenewal} onChange={(e) => setTacitRenewal(e.target.checked)} />
@@ -240,5 +247,27 @@ export function LetterPage() {
       </div>
       </div>
     </section>
+  );
+}
+
+/** Base légale citée pour le type choisi, avec sa source officielle ; sinon « À vérifier ». */
+function LegalHint({ type }: { type: ContractType }) {
+  const basis = LEGAL_BY_TYPE[type];
+  if (!basis.certain) {
+    return (
+      <p id="l-type-legal" className="legal-hint unsure">
+        Base légale : <strong>À vérifier</strong>. Aucun texte n’a pu être confirmé sur une source officielle pour ce type
+        de contrat : la lettre n’en cite donc aucun.
+      </p>
+    );
+  }
+  const article = basis.citation.split(' (')[0];
+  return (
+    <p id="l-type-legal" className="legal-hint">
+      Base légale citée : {article}.{' '}
+      <a href={basis.source} target="_blank" rel="noopener noreferrer">
+        Vérifier sur la source officielle<span className="sr-only"> (nouvel onglet)</span>
+      </a>
+    </p>
   );
 }

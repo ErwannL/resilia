@@ -9,6 +9,8 @@ import { computeTotals, formatEuro } from '../lib/dashboard';
 interface Props {
   transactions: Transaction[] | null;
   onTransactions: (t: Transaction[] | null) => void;
+  /** Efface tout (transactions, coches « à résilier ») et propose de supprimer le coffre s’il existe. */
+  onClear: () => void;
 }
 
 type Status =
@@ -19,7 +21,7 @@ type Status =
 
 const FALLBACK_ERROR = 'Ce fichier est illisible. Vérifiez qu’il s’agit bien d’un relevé .csv, .pdf ou d’une photo (.jpg, .png, .webp).';
 
-export function ImportPage({ transactions, onTransactions }: Props) {
+export function ImportPage({ transactions, onTransactions, onClear }: Props) {
   const inputId = useId();
   const [status, setStatus] = useState<Status>(transactions ? { kind: 'ok', profileName: '' } : { kind: 'idle' });
   const detection = useDetection();
@@ -179,7 +181,7 @@ export function ImportPage({ transactions, onTransactions }: Props) {
               type="button"
               className="button secondary"
               onClick={() => {
-                onTransactions(null);
+                onClear();
                 setStatus({ kind: 'idle' });
               }}
             >

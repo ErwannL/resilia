@@ -1094,6 +1094,17 @@ tr.is-cancelled th {
 .field.checkbox label {
   font-weight: 400;
 }
+.legal-hint {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+.legal-hint a {
+  color: var(--ion);
+}
+.legal-hint.unsure strong {
+  color: var(--amber);
+}
 .disclaimer {
   border: 1px solid rgba(255, 193, 99, 0.5);
   background: rgba(255, 193, 99, 0.08);
