@@ -87,7 +87,7 @@ publie l'artifact `resilia-demo` (vidéo et captures).
   n'est pas un lien direct vers l'article.
 - **Mentions légales à compléter** : éditeur et hébergeur sont encore des champs
   « [À compléter par l'éditeur] ».
-- **Pas de rappels avant renouvellement ni d'export PDF** : prévus (P1), non faits.
+- **Rappels sans notification** : les rappels avant renouvellement sont des fichiers .ics à importer dans son agenda ; les échéances sont estimées (dernier prélèvement + périodicité) et l'alarme est « toute la journée ». Le bilan PDF tronque les libellés longs et remplace les caractères hors WinAnsi par « ? ».
 - **Aucun déploiement public** : l'application ne tourne qu'en local ou en CI.
 - **Contraste AA non contrôlé automatiquement** : aucune vérification outillée
   (axe ou équivalent) dans la CI.
