@@ -15,5 +15,5 @@
     "noEmit": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "e2e", "scripts", "*.config.ts"]
+  "include": ["src", "e2e", "scripts", "demo", "*.config.ts"]
 }

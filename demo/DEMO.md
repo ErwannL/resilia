@@ -1,0 +1,102 @@
+# Démo RÉSILIA
+
+## But
+
+Montrer le parcours complet de RÉSILIA sur des relevés **entièrement fictifs**
+(dossier `fixtures/`) : import, abonnements détectés, tableau de bord, lettre de
+résiliation, pages légales, effacement des données. Le script produit une vidéo
+1280×720 et des captures de chaque page et état (vide, rempli, erreur, mobile).
+
+Aucun relevé réel n'est utilisé. Le fichier invalide de l'étape « erreur » est
+créé à la volée par le script.
+
+## Lancer la démo
+
+```bash
+npm ci
+npx playwright install --with-deps chromium
+npm run demo
+```
+
+Le script construit l'application, la sert sur le port 4173 puis déroule le
+parcours (`demo/demo.spec.ts`, configuration `demo/playwright.demo.config.ts`,
+distincte de celle des tests e2e). Sorties :
+
+- `demo/screenshots/NN-nom.png` : captures, versionnées dans le dépôt ;
+- `demo/output/**/video.webm` : vidéo, ignorée par git.
+
+Sur GitHub, le workflow « demo » (déclenchement manuel ou push sur `claude/**`)
+publie l'artifact `resilia-demo` (vidéo et captures).
+
+## Captures
+
+### Import vide
+![Import vide](screenshots/01-import-vide.png)
+
+### Import : fichier invalide
+![Erreur d'import](screenshots/02-import-erreur.png)
+
+### Tableau de bord vide (avant import)
+![Tableau vide](screenshots/03-tableau-vide.png)
+
+### Import rempli et abonnements détectés
+![Import rempli](screenshots/04-import-rempli.png)
+
+### Tableau de bord rempli
+![Tableau rempli](screenshots/05-tableau-rempli.png)
+
+### Case « Je veux résilier » cochée
+![Tableau avec coche](screenshots/06-tableau-coche.png)
+
+### Lettre : formulaire pré-rempli
+![Formulaire de lettre](screenshots/07-lettre-formulaire.png)
+
+### Lettre générée
+![Lettre générée](screenshots/08-lettre-generee.png)
+
+### Mentions légales
+![Mentions légales](screenshots/09-mentions-legales.png)
+
+### Politique de confidentialité
+![Confidentialité](screenshots/10-confidentialite.png)
+
+### Mobile (390×844)
+![Mobile : import rempli](screenshots/11-mobile-import-rempli.png)
+![Mobile : tableau](screenshots/12-mobile-tableau.png)
+![Mobile : lettre](screenshots/13-mobile-lettre.png)
+
+### Après « Effacer les données »
+![Données effacées](screenshots/14-donnees-effacees.png)
+
+## Ce qui ne marche pas encore
+
+- **Profils CSV bancaires approximatifs** : BNP Paribas, Société Générale, Crédit
+  Agricole, LCL, Boursorama, Crédit Mutuel/CIC sont reconstitués de mémoire, non
+  validés sur de vrais exports. Un format générique par heuristique sert de repli.
+- **Pas d'OCR** : les PDF scannés (images) sont refusés ; seul un PDF contenant du
+  texte est lu.
+- **PDF atypiques** : les PDF avec colonnes Débit/Crédit séparées ou une mise en
+  page inhabituelle peuvent être mal lus.
+- **Montants variables non détectés** : une facture dont le montant change chaque
+  mois (énergie, par exemple) n'est pas reconnue comme abonnement.
+- **Liste de marques connues courte** : les marchands absents de la liste sont
+  moins bien nommés et reçoivent un score de confiance plus bas.
+- **Trimestriel et annuel** : testés uniquement sur des données synthétiques.
+- **Bases légales limitées** : seuls L215-1-1 (contrats en ligne) et L215-1 sont
+  cités ; les autres types de contrat affichent « À vérifier ». Le lien Légifrance
+  n'est pas un lien direct vers l'article.
+- **Mentions légales à compléter** : éditeur et hébergeur sont encore des champs
+  « [À compléter par l'éditeur] ».
+- **Pas de rappels avant renouvellement ni d'export PDF** : prévus (P1), non faits.
+- **Aucun déploiement public** : l'application ne tourne qu'en local ou en CI.
+- **Contraste AA non contrôlé automatiquement** : aucune vérification outillée
+  (axe ou équivalent) dans la CI.
+- **Mobile : tableau des abonnements détectés tronqué** : sur 390 px, la colonne
+  « Confiance » déborde du tableau et n'est visible qu'en le faisant défiler
+  (voir capture 11).
+- **État en mémoire seulement** : un rechargement de la page efface tout, ce qui
+  est voulu pour la confidentialité mais oblige à réimporter à chaque visite.
+- **Données de démo uniques** : la démo n'illustre que le profil BNP fictif ; les
+  autres profils et le PDF sont couverts par les tests, pas par les captures.
+- **Lettre non envoyée** : l'application génère un texte à télécharger (.txt) ;
+  aucun envoi (courrier, e-mail) ni recommandé n'est proposé.

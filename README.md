@@ -19,6 +19,7 @@ npm run dev        # serveur de développement
 | `npm test` | tests unitaires Vitest |
 | `npm run test:e2e` | tests Playwright (construit puis sert `dist/` sur le port 4173) |
 | `npm run build` | build de production dans `dist/` |
+| `npm run demo` | démo scénarisée : vidéo et captures dans `demo/` (voir ci-dessous) |
 | `npm run fixtures` | régénère les relevés FICTIFS dans `fixtures/` |
 
 ## Variables d'environnement
@@ -37,3 +38,12 @@ Les profils de banques (BNP Paribas, Société Générale, Crédit Agricole, LCL
 Boursorama, Crédit Mutuel/CIC) sont des **approximations** à valider sur de
 vrais exports. Un format générique par heuristique sert de repli. Le PDF doit
 contenir du texte (pas d'OCR).
+
+## Démo
+
+`npm run demo` déroule un parcours scénarisé (import, abonnements, tableau de
+bord, lettre, pages légales, effacement) sur des relevés fictifs uniquement.
+Il produit des captures dans `demo/screenshots/` (versionnées) et une vidéo
+1280×720 dans `demo/output/` (ignorée par git). Le workflow GitHub « demo »
+publie l'artifact `resilia-demo`. Détails, captures et liste honnête de ce qui
+ne marche pas encore : [`demo/DEMO.md`](demo/DEMO.md).
