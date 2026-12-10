@@ -95,14 +95,17 @@ publie l'artifact `resilia-demo` (vidéo et captures).
   comptées qu'une fois ; deux vrais paiements identiques le même jour dans deux
   relevés distincts ne se distinguent pas d'un chevauchement. Limites : 20
   fichiers, 10 Mo chacun.
-- **Bases légales limitées** : seuls L215-1-1 (contrats en ligne) et L215-1 sont
-  cités ; les autres types de contrat affichent « À vérifier ». Le lien Légifrance
-  n'est pas un lien direct vers l'article (Légifrance refuse les accès automatisés : identifiant d'article non vérifiable ici).
+- **Bases légales limitées** : seuls L215-1-1 (résiliation en ligne), L224-39
+  (préavis de 10 jours en télécoms) et L215-1 (information sur la reconduction)
+  sont cités, avec un lien vers une source officielle (service-public.gouv.fr,
+  ARCEP). La loi Hamon pour l'assurance et les autres types de contrat affichent
+  « À vérifier » : non confirmés sur une source officielle accessible ici
+  (Légifrance refuse les accès automatisés).
 - **Mentions légales à compléter** : éditeur et hébergeur sont encore des champs
   « [À compléter par l'éditeur] ».
 - **Rappels sans notification** : les rappels avant renouvellement sont des fichiers .ics à importer dans son agenda ; les échéances sont estimées (dernier prélèvement + périodicité) et l'alarme est « toute la journée ». Le bilan PDF tronque les libellés longs et remplace les caractères hors WinAnsi par « ? ».
 - **Aucun déploiement public** : l'application ne tourne qu'en local ou en CI ; la mise en ligne attend les mentions légales (carte Orqea #314).
-- **Navigateurs** : les e2e et l'audit d'accessibilité (axe, WCAG AA) tournent sur Chromium seulement ; Firefox et Safari ne sont pas testés automatiquement.
+- **Navigateurs** : les e2e et l'audit d'accessibilité (axe, WCAG AA) tournent en CI sur Chromium, Firefox et WebKit (moteur de Safari) en version récente ; les versions anciennes (jusqu'à 5 ans) et Safari iOS réel ne sont pas testés automatiquement.
 
 
 - **État en mémoire seulement** : un rechargement de la page efface tout, ce qui
