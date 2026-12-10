@@ -108,8 +108,11 @@ publie l'artifact `resilia-demo` (vidéo et captures).
 - **Navigateurs** : les e2e et l'audit d'accessibilité (axe, WCAG AA) tournent en CI sur Chromium, Firefox et WebKit (moteur de Safari) en version récente ; les versions anciennes (jusqu'à 5 ans) et Safari iOS réel ne sont pas testés automatiquement.
 
 
-- **État en mémoire seulement** : un rechargement de la page efface tout, ce qui
-  est voulu pour la confidentialité mais oblige à réimporter à chaque visite.
+- **Coffre chiffré optionnel, désactivé par défaut** : sans action de l'utilisateur,
+  tout reste en mémoire et un rechargement efface tout. Un coffre local (IndexedDB,
+  AES-GCM, phrase secrète) existe sur consentement explicite. Phrase perdue = données
+  perdues (irrécupérables, il faut réimporter), et pas de synchronisation entre
+  appareils. La démo scénarisée n'illustre pas le coffre (couvert par `e2e/vault.spec.ts`).
 - **Données de démo uniques** : la démo n'illustre que le profil BNP fictif ; les
   autres profils et le PDF sont couverts par les tests, pas par les captures.
 - **Lettre non envoyée** : l'application génère un texte à télécharger (.txt) ;

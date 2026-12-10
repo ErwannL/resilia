@@ -64,3 +64,17 @@ ne marche pas encore : [`demo/DEMO.md`](demo/DEMO.md).
 ## Rappels et bilan PDF
 
 Sur `#/tableau`, chaque abonnement affiche sa prochaine échéance estimée et un bouton « Ajouter un rappel » qui télécharge un fichier `.ics` (délai de 1, 3 ou 7 jours). « Exporter le bilan (PDF) » génère un PDF dans le navigateur avec pdf-lib. Tout est créé localement par Blob : aucune notification, aucun stockage, rien d’envoyé. Les dates sont des estimations (dernier prélèvement + périodicité).
+
+## Coffre local chiffré (facultatif)
+
+Par défaut RÉSILIA ne stocke rien : un rechargement efface tout. Après une
+analyse, un panneau propose de la garder sur l'appareil, **uniquement avec
+consentement explicite** et une phrase secrète (10 caractères minimum). Les
+transactions et la liste « à résilier » sont chiffrées dans le navigateur
+(PBKDF2-SHA256 600 000 itérations, sel 16 octets, AES-GCM 256, IV 12 octets)
+puis écrites dans IndexedDB, en une seule entrée versionnée
+`{ v, salt, iv, iterations, data }`. La phrase n'est jamais stockée : phrase
+perdue = données irrécupérables. « Supprimer le coffre » (ou « Effacer les
+données » du bandeau, avec confirmation) le supprime. Pas de synchronisation entre
+appareils. Code dans `src/lib/vault/` (API : `saveVault`, `hasVault`,
+`openVault`, `deleteVault`), test e2e dans `e2e/vault.spec.ts`.

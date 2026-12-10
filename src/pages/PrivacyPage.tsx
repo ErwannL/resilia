@@ -25,17 +25,46 @@ export function PrivacyPage() {
 
       <h2>Aucun cookie, aucun traceur</h2>
       <p>
-        RÉSILIA ne dépose aucun cookie et aucun traceur, et n’utilise ni <code>localStorage</code>, ni{' '}
-        <code>sessionStorage</code>, ni base de données du navigateur. Elle n’a donc pas besoin de bandeau de
-        consentement aux cookies.
+        RÉSILIA ne dépose aucun cookie et aucun traceur, et n’utilise ni <code>localStorage</code> ni{' '}
+        <code>sessionStorage</code>. La base de données du navigateur (IndexedDB) n’est utilisée que pour le coffre
+        local décrit ci-dessous, et seulement si vous l’activez. Aucun bandeau de consentement aux cookies n’est donc
+        nécessaire.
       </p>
 
-      <h2>Pas de stockage persistant</h2>
+      <h2>Par défaut, rien n’est stocké</h2>
       <p>
-        Les transactions et les résultats de détection restent uniquement en mémoire vive, le temps de votre visite.
-        Ils sont effacés dès que vous fermez ou rechargez l’onglet. Les lettres que vous téléchargez ou imprimez sont
-        enregistrées par vous, sur votre appareil, et ne sont pas conservées par l’application.
+        Sans action de votre part, les transactions et les résultats de détection restent uniquement en mémoire vive,
+        le temps de votre visite. Ils sont effacés dès que vous fermez ou rechargez l’onglet. Les lettres que vous
+        téléchargez ou imprimez sont enregistrées par vous, sur votre appareil, et ne sont pas conservées par
+        l’application.
       </p>
+
+      <h2>Coffre local chiffré (facultatif)</h2>
+      <p>
+        Après une analyse, vous pouvez choisir de la garder sur cet appareil pour ne pas réimporter votre relevé à
+        chaque visite. Cette option n’est jamais activée par défaut : elle exige votre consentement explicite (case à
+        cocher) et le choix d’une phrase secrète.
+      </p>
+      <ul>
+        <li>
+          Vos transactions et votre liste « à résilier » sont chiffrées dans votre navigateur (AES-GCM 256, clé dérivée
+          de votre phrase par PBKDF2-SHA256, 600 000 itérations) avant d’être écrites dans IndexedDB. Rien n’est
+          stocké en clair et rien n’est envoyé.
+        </li>
+        <li>La phrase secrète n’est jamais stockée ni transmise.</li>
+        <li>
+          Si vous perdez la phrase, les données sont irrécupérables : personne, pas même l’éditeur, ne peut les
+          déchiffrer. Il suffit alors de supprimer le coffre et de réimporter votre relevé.
+        </li>
+        <li>
+          Vous pouvez supprimer le coffre à tout moment (bouton « Supprimer le coffre », ou « Effacer les données »
+          puis confirmation). Le coffre reste propre à ce navigateur : il n’est pas synchronisé entre appareils.
+        </li>
+        <li>
+          Sur un ordinateur partagé, ne l’activez pas, ou supprimez-le en partant. Un coffre chiffré avec une phrase
+          faible peut être deviné : choisissez une phrase longue.
+        </li>
+      </ul>
 
       <h2>Politique de sécurité du contenu (CSP)</h2>
       <p>
