@@ -75,13 +75,26 @@ publie l'artifact `resilia-demo` (vidéo et captures).
   validés sur de vrais exports. Un format générique par heuristique sert de repli.
 - **Pas d'OCR** : les PDF scannés (images) sont refusés ; seul un PDF contenant du
   texte est lu.
-- **PDF atypiques** : les PDF avec colonnes Débit/Crédit séparées ou une mise en
-  page inhabituelle peuvent être mal lus.
-- **Montants variables non détectés** : une facture dont le montant change chaque
-  mois (énergie, par exemple) n'est pas reconnue comme abonnement.
-- **Liste de marques connues courte** : les marchands absents de la liste sont
-  moins bien nommés et reçoivent un score de confiance plus bas.
+- **PDF atypiques** : les colonnes Débit/Crédit séparées, le passage d'année
+  (décembre → janvier) et les milliers avec espace sont gérés, mais seulement
+  testés sur des PDF fictifs générés ; une mise en page très différente
+  (en-têtes absents, colonnes fusionnées, texte en image) peut être mal lue.
+- **Montants variables : détection prudente** : une facture au montant changeant
+  (énergie, forfait téléphonique) est retenue si les dates sont très régulières
+  et si la variation reste modérée (coefficient de variation ≤ 35 %). Au-delà,
+  ou avec des dates irrégulières, elle n'est pas présentée comme abonnement ; la
+  hausse de prix n'est jamais signalée pour ces séries.
+- **Liste de marques connues partielle** : étendue (streaming, télécoms, sport,
+  cloud, assurances, énergie, jeux…) mais loin d'être exhaustive ; les marchands
+  absents sont moins bien nommés et reçoivent un score de confiance plus bas.
 - **Trimestriel et annuel** : testés uniquement sur des données synthétiques.
+  Un abonnement annuel n'est retenu qu'avec 2 paiements identiques à un an
+  d'intervalle chez un marchand reconnu.
+- **Import multiple** : les relevés sont fusionnés et les transactions
+  identiques (même date, montant, libellé) présentes dans deux fichiers ne sont
+  comptées qu'une fois ; deux vrais paiements identiques le même jour dans deux
+  relevés distincts ne se distinguent pas d'un chevauchement. Limites : 20
+  fichiers, 10 Mo chacun.
 - **Bases légales limitées** : seuls L215-1-1 (contrats en ligne) et L215-1 sont
   cités ; les autres types de contrat affichent « À vérifier ». Le lien Légifrance
   n'est pas un lien direct vers l'article.

@@ -1,10 +1,9 @@
 /**
  * Générateur de relevés FICTIFS (déterministe via une graine).
- * Marques inventées : StreamFlix, MusicBox, CloudDrive+, GymPlus, NewsDaily, BoxInternet.
+ * Marques inventées : StreamFlix, MusicBox, CloudDrive+, GymPlus, NewsDaily, BoxInternet,
+ * ÉnergieVerte (montant variable mensuel) et AntiVirusPro (abonnement annuel).
  * Aucune donnée réelle. Les formats par banque sont des APPROXIMATIONS (voir profiles.ts).
  */
-import { PDFDocument, StandardFonts } from 'pdf-lib';
-
 export interface RawTx {
   date: string; // ISO
   label: string;
@@ -36,16 +35,15 @@ const r2 = (n: number): number => Math.round(n * 100) / 100;
 const pad = (n: number): string => String(n).padStart(2, '0');
 const iso = (y: number, m: number, d: number): string => `${y}-${pad(m)}-${pad(d)}`;
 
-const MONTHS: Array<[number, number]> = [
-  [2025, 9],
-  [2025, 10],
-  [2025, 11],
-  [2025, 12],
-];
+/** 13 mois d'historique (sept. 2025 → sept. 2026) : assez pour voir un abonnement annuel deux fois. */
+const MONTHS: Array<[number, number]> = Array.from({ length: 13 }, (_, i) => [2025 + Math.floor((8 + i) / 12), ((8 + i) % 12) + 1]);
+export const FIXTURE_PERIOD = { from: '2025-09-01', to: '2026-09-30' };
 
 /** Transactions de base communes à tous les profils. */
 export function baseTransactions(seed = DEFAULT_SEED): RawTx[] {
   const rng = makeRng(seed);
+  // Flux séparé : ajouter ces lignes ne décale pas le bruit (courses, essence).
+  const energyRng = makeRng(seed + 1);
   const out: RawTx[] = [];
   MONTHS.forEach(([y, m], idx) => {
     out.push({ date: iso(y, m, 1), label: 'VIR SEPA SALAIRE ACME FICTIVE', amount: 2150 });
@@ -59,6 +57,15 @@ export function baseTransactions(seed = DEFAULT_SEED): RawTx[] {
     // Essai gratuit à 0 € devenu payant.
     out.push({ date: iso(y, m, 22), label: 'PAIEMENT CB NEWSDAILY', amount: idx === 0 ? 0 : -7.99 });
     out.push({ date: iso(y, m, 28), label: 'PRLV SEPA BOXINTERNET', amount: -29.99 });
+    // Fournisseur d'énergie fictif : date fixe, montant variable (saisonnalité + aléa), environ 45 à 95 €.
+    const season = Math.cos(((m - 1) / 12) * 2 * Math.PI);
+    out.push({
+      date: iso(y, m, 8),
+      label: 'PRLV SEPA ÉNERGIEVERTE FACTURE',
+      amount: -r2(70 + 18 * season + (energyRng() - 0.5) * 12),
+    });
+    // Abonnement annuel fictif : débité à l'ouverture de l'historique, puis un an plus tard.
+    if (idx === 0 || idx === 12) out.push({ date: iso(y, m, 17), label: 'PAIEMENT CB ANTIVIRUSPRO RENOUVELLEMENT', amount: -39.99 });
     // Bruit : courses et essence.
     for (let i = 0; i < 6; i++) {
       const shops = ['CARREFOUR CITY', 'MARCHE BIO DU CENTRE', 'BOULANGERIE DU COIN', 'SUPERMARCHE LECLAIR'];
@@ -84,7 +91,7 @@ export function baseTransactions(seed = DEFAULT_SEED): RawTx[] {
     .map(({ t }) => t);
 }
 
-const toFr = (iso_: string): string => `${iso_.slice(8, 10)}/${iso_.slice(5, 7)}/${iso_.slice(0, 4)}`;
+export const toFr = (iso_: string): string => `${iso_.slice(8, 10)}/${iso_.slice(5, 7)}/${iso_.slice(0, 4)}`;
 
 export function formatFrAmount(n: number, forceSign = false): string {
   const [int = '0', dec = '00'] = Math.abs(n).toFixed(2).split('.');
@@ -138,7 +145,7 @@ const sg: Formatter = (txs) => ({
   bytes: encodeWindows1252(
     [
       BANNER,
-      'Période : septembre à décembre 2025',
+      'Période : septembre 2025 à septembre 2026',
       '',
       "Date de l'opération;Libellé;Détail de l'écriture;Montant de l'opération;Devise",
       ...txs.map(
@@ -230,31 +237,4 @@ export const CSV_FORMATTERS: Record<string, Formatter> = {
 export function generateCsvFixtures(seed = DEFAULT_SEED): Array<FixtureFile & { profile: string }> {
   const txs = baseTransactions(seed);
   return Object.entries(CSV_FORMATTERS).map(([profile, f]) => ({ profile, ...f(txs) }));
-}
-
-/** PDF texte (non scanné) : mêmes transactions que les CSV, dates JJ/MM/AAAA, montants signés. */
-export async function generatePdfFixture(seed = DEFAULT_SEED): Promise<FixtureFile> {
-  const txs = baseTransactions(seed);
-  const doc = await PDFDocument.create();
-  doc.setCreationDate(new Date('2026-01-01T00:00:00Z'));
-  doc.setModificationDate(new Date('2026-01-01T00:00:00Z'));
-  doc.setProducer('RESILIA fixtures');
-  const font = await doc.embedFont(StandardFonts.Helvetica);
-  const perPage = 40;
-  for (let start = 0; start < txs.length; start += perPage) {
-    const page = doc.addPage([595, 842]);
-    let y = 800;
-    page.drawText(FICTIVE_BANNER, { x: 40, y, size: 11, font });
-    y -= 20;
-    page.drawText('Releve du 01/09/2025 au 31/12/2025', { x: 40, y, size: 10, font });
-    y -= 24;
-    for (const t of txs.slice(start, start + perPage)) {
-      page.drawText(toFr(t.date), { x: 40, y, size: 9, font });
-      page.drawText(t.label, { x: 120, y, size: 9, font });
-      const amt = formatFrAmount(t.amount);
-      page.drawText(amt, { x: 540 - font.widthOfTextAtSize(amt, 9), y, size: 9, font });
-      y -= 16;
-    }
-  }
-  return { name: 'releve-fictif.pdf', bytes: await doc.save() };
 }

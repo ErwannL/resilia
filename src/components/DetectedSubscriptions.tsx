@@ -79,7 +79,14 @@ export function DetectedSubscriptions({ result }: { result: DetectionResult }) {
                       <th scope="row">{s.merchant}</th>
                       <td data-label="Périodicité">{PERIOD_LABELS[s.period]}</td>
                       <td data-label="Montant" className="num">
-                        {money.format(s.lastAmount)}
+                        {s.amountKind === 'variable' ? (
+                          <>
+                            ≈ {money.format(s.averageAmount)}
+                            <span className="period">montant variable</span>
+                          </>
+                        ) : (
+                          money.format(s.lastAmount)
+                        )}
                       </td>
                       <td data-label="Confiance" title={s.reasons.join(' ')}>
                         <span className="confidence">

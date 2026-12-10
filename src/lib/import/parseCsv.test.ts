@@ -38,7 +38,7 @@ describe('parseCsvBytes sur les relevés fictifs', () => {
   it('contient la hausse, le doublon et l’essai gratuit attendus', () => {
     const res = parseCsvBytes(fixtures[0]?.bytes ?? new Uint8Array());
     const stream = res.transactions.filter((t) => t.label.includes('STREAMFLIX')).map((t) => t.amount);
-    expect(stream).toEqual([-13.49, -13.49, -15.99, -15.99]);
+    expect(stream).toEqual([-13.49, -13.49, ...Array<number>(11).fill(-15.99)]);
     const music = res.transactions.filter((t) => t.label.includes('MUSICBOX') && t.date === '2025-11-12');
     expect(music).toHaveLength(2);
     expect(res.transactions.some((t) => t.label.includes('NEWSDAILY') && t.amount === 0)).toBe(true);
