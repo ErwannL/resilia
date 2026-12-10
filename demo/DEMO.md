@@ -97,16 +97,14 @@ publie l'artifact `resilia-demo` (vidéo et captures).
   fichiers, 10 Mo chacun.
 - **Bases légales limitées** : seuls L215-1-1 (contrats en ligne) et L215-1 sont
   cités ; les autres types de contrat affichent « À vérifier ». Le lien Légifrance
-  n'est pas un lien direct vers l'article.
+  n'est pas un lien direct vers l'article (Légifrance refuse les accès automatisés : identifiant d'article non vérifiable ici).
 - **Mentions légales à compléter** : éditeur et hébergeur sont encore des champs
   « [À compléter par l'éditeur] ».
 - **Rappels sans notification** : les rappels avant renouvellement sont des fichiers .ics à importer dans son agenda ; les échéances sont estimées (dernier prélèvement + périodicité) et l'alarme est « toute la journée ». Le bilan PDF tronque les libellés longs et remplace les caractères hors WinAnsi par « ? ».
-- **Aucun déploiement public** : l'application ne tourne qu'en local ou en CI.
-- **Contraste AA non contrôlé automatiquement** : aucune vérification outillée
-  (axe ou équivalent) dans la CI.
-- **Mobile : tableau des abonnements détectés tronqué** : sur 390 px, la colonne
-  « Confiance » déborde du tableau et n'est visible qu'en le faisant défiler
-  (voir capture 11).
+- **Aucun déploiement public** : l'application ne tourne qu'en local ou en CI ; la mise en ligne attend les mentions légales (carte Orqea #314).
+- **Navigateurs** : les e2e et l'audit d'accessibilité (axe, WCAG AA) tournent sur Chromium seulement ; Firefox et Safari ne sont pas testés automatiquement.
+
+
 - **État en mémoire seulement** : un rechargement de la page efface tout, ce qui
   est voulu pour la confidentialité mais oblige à réimporter à chaque visite.
 - **Données de démo uniques** : la démo n'illustre que le profil BNP fictif ; les
