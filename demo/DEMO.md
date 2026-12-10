@@ -70,9 +70,12 @@ publie l'artifact `resilia-demo` (vidéo et captures).
 
 ## Ce qui ne marche pas encore
 
-- **Profils CSV bancaires approximatifs** : BNP Paribas, Société Générale, Crédit
-  Agricole, LCL, Boursorama, Crédit Mutuel/CIC sont reconstitués de mémoire, non
-  validés sur de vrais exports. Un format générique par heuristique sert de repli.
+- **Profils CSV bancaires non validés sur de vrais exports** : BNP Paribas, Société
+  Générale, Crédit Agricole, LCL, Boursorama, Crédit Mutuel/CIC, La Banque Postale,
+  Caisse d'Épargne/Banque Populaire, Fortuneo et Revolut sont reconstitués d'après
+  des sources publiques (voir `docs/formats-bancaires.md`) et testés sur des relevés
+  fictifs uniquement. L'export BNP en `.xls` n'est pas lu (à réenregistrer en CSV) et
+  Qonto n'est pas pris en charge. Un format générique par heuristique sert de repli.
 - **OCR local, limites réelles** : les PDF scannés et les photos/captures (JPG, PNG,
   WEBP) sont lus dans le navigateur avec tesseract.js (français), sans aucun envoi.
   La qualité dépend du scan : en dessous d'environ 150 dpi, avec reflets, flou ou
@@ -125,5 +128,5 @@ publie l'artifact `resilia-demo` (vidéo et captures).
   AES-GCM, phrase secrète) existe sur consentement explicite. Phrase perdue = données
   perdues (irrécupérables, il faut réimporter), et pas de synchronisation entre
   appareils. La démo scénarisée n'illustre pas le coffre (couvert par `e2e/vault.spec.ts`).
-- **Données de démo uniques** : la démo n'illustre que le profil BNP fictif ; les
+- **Données de démo uniques** : la démo n'illustre que le profil BNP fictif (`fixtures/releve-bnp.csv`) ; les
   autres profils et le PDF sont couverts par les tests, pas par les captures.
