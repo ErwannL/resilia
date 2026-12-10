@@ -13,7 +13,9 @@ export type ImportErrorCode =
   | 'COLONNES_INTROUVABLES'
   | 'AUCUNE_TRANSACTION'
   | 'PDF_SCANNE'
-  | 'PDF_ILLISIBLE';
+  | 'PDF_ILLISIBLE'
+  | 'FICHIER_TROP_GROS'
+  | 'TROP_DE_FICHIERS';
 
 /** Erreur d'import typée, avec un message en français affichable à l'utilisateur. */
 export class ImportError extends Error {

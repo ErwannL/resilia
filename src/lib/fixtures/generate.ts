@@ -4,8 +4,6 @@
  * ÉnergieVerte (montant variable mensuel) et AntiVirusPro (abonnement annuel).
  * Aucune donnée réelle. Les formats par banque sont des APPROXIMATIONS (voir profiles.ts).
  */
-import { PDFDocument, StandardFonts } from 'pdf-lib';
-
 export interface RawTx {
   date: string; // ISO
   label: string;
@@ -93,7 +91,7 @@ export function baseTransactions(seed = DEFAULT_SEED): RawTx[] {
     .map(({ t }) => t);
 }
 
-const toFr = (iso_: string): string => `${iso_.slice(8, 10)}/${iso_.slice(5, 7)}/${iso_.slice(0, 4)}`;
+export const toFr = (iso_: string): string => `${iso_.slice(8, 10)}/${iso_.slice(5, 7)}/${iso_.slice(0, 4)}`;
 
 export function formatFrAmount(n: number, forceSign = false): string {
   const [int = '0', dec = '00'] = Math.abs(n).toFixed(2).split('.');
@@ -239,31 +237,4 @@ export const CSV_FORMATTERS: Record<string, Formatter> = {
 export function generateCsvFixtures(seed = DEFAULT_SEED): Array<FixtureFile & { profile: string }> {
   const txs = baseTransactions(seed);
   return Object.entries(CSV_FORMATTERS).map(([profile, f]) => ({ profile, ...f(txs) }));
-}
-
-/** PDF texte (non scanné) : mêmes transactions que les CSV, dates JJ/MM/AAAA, montants signés. */
-export async function generatePdfFixture(seed = DEFAULT_SEED): Promise<FixtureFile> {
-  const txs = baseTransactions(seed);
-  const doc = await PDFDocument.create();
-  doc.setCreationDate(new Date('2026-01-01T00:00:00Z'));
-  doc.setModificationDate(new Date('2026-01-01T00:00:00Z'));
-  doc.setProducer('RESILIA fixtures');
-  const font = await doc.embedFont(StandardFonts.Helvetica);
-  const perPage = 40;
-  for (let start = 0; start < txs.length; start += perPage) {
-    const page = doc.addPage([595, 842]);
-    let y = 800;
-    page.drawText(FICTIVE_BANNER, { x: 40, y, size: 11, font });
-    y -= 20;
-    page.drawText('Releve du 01/09/2025 au 30/09/2026', { x: 40, y, size: 10, font });
-    y -= 24;
-    for (const t of txs.slice(start, start + perPage)) {
-      page.drawText(toFr(t.date), { x: 40, y, size: 9, font });
-      page.drawText(t.label, { x: 120, y, size: 9, font });
-      const amt = formatFrAmount(t.amount);
-      page.drawText(amt, { x: 540 - font.widthOfTextAtSize(amt, 9), y, size: 9, font });
-      y -= 16;
-    }
-  }
-  return { name: 'releve-fictif.pdf', bytes: await doc.save() };
 }
