@@ -35,6 +35,9 @@ export const ALERT_LABELS: Record<AlertType, string> = {
   trial_converted: 'Essai devenu payant',
 };
 
+/** Montant fixe, ou variable (énergie, forfait téléphonique dépassé…). */
+export type AmountKind = 'fixed' | 'variable';
+
 export interface Subscription {
   id: string;
   /** Nom affichable du marchand. */
@@ -46,6 +49,7 @@ export interface Subscription {
   monthlyCost: number;
   yearlyCost: number;
   occurrences: number;
+  amountKind: AmountKind;
   /** Prochaine échéance estimée (ISO). */
   nextDate: string;
   /** Score 0 à 100. */

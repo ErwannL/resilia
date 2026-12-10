@@ -5,6 +5,7 @@ import {
   MIN_CONFIDENCE,
   type Alert,
   type DetectionResult,
+  type AmountKind,
   type Period,
   type Signal,
   type Subscription,
@@ -25,6 +26,11 @@ const DUPLICATE_WINDOW_DAYS = 3;
 /** Paiement de test / essai : montant inférieur ou égal à 1 €. */
 const TRIAL_MAX = 1;
 const EPS = 0.005;
+/** Montants variables : coefficient de variation maximal et régularité minimale des dates. */
+const VARIABLE_MAX_CV = 0.35;
+const VARIABLE_MIN_REGULARITY = 0.8;
+/** Sous ce coefficient de variation, le montant est considéré comme fixe. */
+const FIXED_MAX_CV = 0.05;
 
 interface Debit {
   id: string;
@@ -115,6 +121,25 @@ function findPriceIncrease(paid: Debit[]): Extract<Signal, { type: 'price_increa
 interface Score {
   confidence: number;
   reasons: string[];
+  amountKind: AmountKind;
+  /** Coefficient de variation des montants. */
+  cv: number;
+}
+
+function amountStats(amounts: number[]): { mean: number; cv: number; changes: number } {
+  let changes = 0;
+  for (let i = 1; i < amounts.length; i++) if (Math.abs((amounts[i] as number) - (amounts[i - 1] as number)) >= EPS) changes++;
+  const mean = amounts.reduce((a, b) => a + b, 0) / (amounts.length || 1);
+  const sd = Math.sqrt(amounts.reduce((a, b) => a + (b - mean) ** 2, 0) / (amounts.length || 1));
+  return { mean, cv: mean > 0 ? sd / mean : 0, changes };
+}
+
+/** Série variable : dates très régulières, montants qui bougent mais dans une fourchette raisonnable. */
+function isVariable(amounts: number[], regularity: number): boolean {
+  const { cv, changes } = amountStats(amounts);
+  if (amounts.length < 3 || regularity < VARIABLE_MIN_REGULARITY) return false;
+  if (changes <= 1 || cv < FIXED_MAX_CV) return false;
+  return cv <= VARIABLE_MAX_CV;
 }
 
 function score(args: {
@@ -123,8 +148,9 @@ function score(args: {
   medianDays: number;
   amounts: number[];
   known: boolean;
+  period: Period;
 }): Score {
-  const { occurrences: n, regularity, medianDays, amounts, known } = args;
+  const { occurrences: n, regularity, medianDays, amounts, known, period } = args;
   const reasons: string[] = [];
   let total = 0;
 
@@ -140,13 +166,13 @@ function score(args: {
   );
 
   // Stabilité du montant.
-  let changes = 0;
-  for (let i = 1; i < amounts.length; i++) if (Math.abs((amounts[i] as number) - (amounts[i - 1] as number)) >= EPS) changes++;
-  const mean = amounts.reduce((a, b) => a + b, 0) / (amounts.length || 1);
-  const sd = Math.sqrt(amounts.reduce((a, b) => a + (b - mean) ** 2, 0) / (amounts.length || 1));
-  const cv = mean > 0 ? sd / mean : 0;
+  const { cv, changes } = amountStats(amounts);
+  const variable = isVariable(amounts, regularity);
   let stabPts: number;
-  if (changes === 0) {
+  if (variable) {
+    stabPts = 5;
+    reasons.push(`Dates très régulières, montant variable (±${Math.round(cv * 100)} %) : typique d’une facture d’énergie ou de téléphone.`);
+  } else if (changes === 0) {
     stabPts = 20;
     reasons.push('Montant identique à chaque paiement.');
   } else if (changes === 1 && amounts.length >= 3) {
@@ -170,12 +196,17 @@ function score(args: {
   }
 
   let confidence = Math.min(100, total);
-  if (n === 2) {
+  if (n === 2 && period === 'yearly' && known && stabPts === 20) {
+    // Un abonnement annuel ne peut pas avoir 3 paiements sur un historique d'un an : 2 suffisent si le marchand est reconnu.
+    confidence = Math.min(confidence, MIN_CONFIDENCE);
+    reasons.push('Abonnement annuel : 2 paiements identiques à un an d’intervalle chez un marchand reconnu.');
+  } else if (n === 2) {
     confidence = Math.min(confidence, 45);
     reasons.push('Seulement 2 occurrences : confiance limitée tant qu’un 3e paiement n’est pas observé.');
   }
   if (stabPts === 0) confidence = Math.min(confidence, 40);
-  return { confidence, reasons };
+  if (variable && n < 4 && !known) confidence = Math.min(confidence, 45);
+  return { confidence, reasons, amountKind: variable ? 'variable' : 'fixed', cv };
 }
 
 function slug(key: string): string {
@@ -218,22 +249,26 @@ export function detectSubscriptions(tx: Transaction[]): DetectionResult {
     if (!cls) continue;
 
     const amounts = paid.map((d) => d.amount);
-    const { confidence, reasons } = score({
+    const { confidence, reasons, amountKind } = score({
       occurrences: series.length,
       regularity: cls.regularity,
       medianDays: cls.medianDays,
       amounts,
       known: g.known,
+      period: cls.period,
     });
 
     const last = paid[paid.length - 1] as Debit;
     const lastOfSeries = series[series.length - 1] as Debit;
     const average = amounts.reduce((a, b) => a + b, 0) / amounts.length;
-    const monthly = r2(last.amount * MONTHLY_FACTOR[cls.period]);
+    const variable = amountKind === 'variable';
+    // Montant variable : le coût se base sur la moyenne, pas sur le dernier prélèvement.
+    const basis = variable ? average : last.amount;
+    const monthly = r2(basis * MONTHLY_FACTOR[cls.period]);
     const id = `sub-${slug(key)}`;
 
     const signals: Signal[] = [{ type: 'subscription', period: cls.period, occurrences: series.length }];
-    const increase = findPriceIncrease(paid);
+    const increase = variable ? null : findPriceIncrease(paid);
     if (increase) signals.push(increase);
     for (const { dup, original } of duplicates) {
       signals.push({ type: 'duplicate', date: dup.date, amount: r2(dup.amount), originalDate: original.date });
@@ -257,7 +292,8 @@ export function detectSubscriptions(tx: Transaction[]): DetectionResult {
       averageAmount: r2(average),
       lastAmount: r2(last.amount),
       monthlyCost: monthly,
-      yearlyCost: r2(last.amount * MONTHLY_FACTOR[cls.period] * 12),
+      yearlyCost: r2(basis * MONTHLY_FACTOR[cls.period] * 12),
+      amountKind,
       occurrences: series.length,
       nextDate: nextDate(lastOfSeries.date, cls.period),
       confidence,

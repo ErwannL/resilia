@@ -5,7 +5,7 @@ import { buildRows, computeSavings, computeTotals, formatEuro, letterHref, round
 function sub(id: string, merchant: string, monthly: number, confidence = 90, signals: Signal[] = [], period: Subscription['period'] = 'monthly'): Subscription {
   return {
     id, merchant, period, averageAmount: monthly, lastAmount: monthly, monthlyCost: monthly,
-    yearlyCost: round2(monthly * 12), occurrences: 6, nextDate: '2025-12-01', confidence, reasons: [], signals,
+    yearlyCost: round2(monthly * 12), occurrences: 6, amountKind: 'fixed', nextDate: '2025-12-01', confidence, reasons: [], signals,
   };
 }
 const result = (subscriptions: Subscription[]): DetectionResult => ({ subscriptions, alerts: [] });
