@@ -1,6 +1,28 @@
+import { useState } from 'react';
 import { PERIOD_LABELS } from '../lib/detect';
 import { buildRows, computeSavings, computeTotals, formatEuro, letterHref } from '../lib/dashboard';
+import { DEFAULT_LEAD_DAYS, REMINDER_LEAD_DAYS, buildIcs, type ReminderEvent } from '../lib/reminders';
 import { useDetection } from '../state/DetectionContext';
+
+function saveBlob(content: BlobPart, type: string, filename: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function frDay(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1)),
+  );
+}
+
+function slug(s: string): string {
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'abonnement';
+}
 
 interface Props {
   toCancel: ReadonlySet<string>;
@@ -9,6 +31,8 @@ interface Props {
 
 export function DashboardPage({ toCancel, onToggle }: Props) {
   const detection = useDetection();
+  const [leadDays, setLeadDays] = useState<number>(DEFAULT_LEAD_DAYS);
+  const [status, setStatus] = useState('');
 
   if (!detection) {
     return (
@@ -27,6 +51,30 @@ export function DashboardPage({ toCancel, onToggle }: Props) {
   const rows = buildRows(detection);
   const totals = computeTotals(detection);
   const savings = computeSavings(detection, toCancel);
+
+  const toEvent = (r: (typeof rows)[number]): ReminderEvent => ({
+    id: r.id,
+    merchant: r.merchant,
+    date: r.nextDate,
+    amountLabel: formatEuro(r.lastAmount),
+  });
+
+  function downloadReminders(list: ReminderEvent[], filename: string) {
+    saveBlob(buildIcs(list, { leadDays }), 'text/calendar;charset=utf-8', filename);
+    setStatus(`Fichier ${filename} téléchargé : ouvrez-le avec votre agenda.`);
+  }
+
+  async function downloadReport() {
+    setStatus('Génération du PDF…');
+    try {
+      const { buildReportPdf } = await import('../lib/report');
+      const bytes = await buildReportPdf({ rows, totals, savings }, new Date());
+      saveBlob(bytes as BlobPart, 'application/pdf', 'bilan-resilia.pdf');
+      setStatus('Fichier bilan-resilia.pdf téléchargé.');
+    } catch {
+      setStatus('Export PDF impossible dans ce navigateur.');
+    }
+  }
 
   return (
     <section aria-labelledby="dash-titre">
@@ -51,6 +99,34 @@ export function DashboardPage({ toCancel, onToggle }: Props) {
         {formatEuro(savings.priceIncreases)} + abonnements à résilier {formatEuro(savings.cancelled)}.
       </p>
 
+      {rows.length > 0 && (
+        <div className="actions-bar">
+          <label htmlFor="lead-days">
+            Me rappeler{' '}
+            <select id="lead-days" value={leadDays} onChange={(e) => setLeadDays(Number(e.target.value))}>
+              {REMINDER_LEAD_DAYS.map((n) => (
+                <option key={n} value={n}>
+                  {n} jour{n > 1 ? 's' : ''} avant
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className="button secondary small-button" onClick={() => downloadReminders(rows.map(toEvent), 'rappels-resilia.ics')}>
+            Tous les rappels (.ics)
+          </button>
+          <button type="button" className="button small-button" onClick={() => void downloadReport()}>
+            Exporter le bilan (PDF)
+          </button>
+        </div>
+      )}
+      {rows.length > 0 && (
+        <p className="muted small">
+          Les rappels sont de simples fichiers de calendrier créés dans votre navigateur : RÉSILIA n’envoie aucune notification et ne
+          conserve rien, c’est votre agenda qui vous prévient. Les dates sont des estimations à vérifier.
+        </p>
+      )}
+      <p className="sr-only" role="status" data-testid="statut-export">{status}</p>
+
       {rows.length === 0 ? (
         <p>Aucun abonnement détecté dans ce relevé.</p>
       ) : (
@@ -62,9 +138,11 @@ export function DashboardPage({ toCancel, onToggle }: Props) {
                 <th scope="col">Abonnement</th>
                 <th scope="col" className="num">Mensuel</th>
                 <th scope="col" className="num">Annuel</th>
+                <th scope="col">Prochaine échéance</th>
                 <th scope="col">Part du coût annuel</th>
                 <th scope="col">Je veux résilier</th>
                 <th scope="col">Lettre</th>
+                <th scope="col">Rappel</th>
               </tr>
             </thead>
             <tbody>
@@ -78,6 +156,9 @@ export function DashboardPage({ toCancel, onToggle }: Props) {
                     </th>
                     <td className="num">{formatEuro(r.monthlyCost)}</td>
                     <td className="num">{formatEuro(r.yearlyCost)}</td>
+                    <td data-testid={`echeance-${r.id}`}>
+                      <time dateTime={r.nextDate}>{frDay(r.nextDate)}</time>
+                    </td>
                     <td>
                       <div className="bar-row">
                         <div className="bar-track" aria-hidden="true">
@@ -101,6 +182,15 @@ export function DashboardPage({ toCancel, onToggle }: Props) {
                       <a className="button small-button" href={letterHref(r.merchant)}>
                         Générer la lettre<span className="sr-only"> pour {r.merchant}</span>
                       </a>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="button secondary small-button"
+                        onClick={() => downloadReminders([toEvent(r)], `rappel-${slug(r.merchant)}.ics`)}
+                      >
+                        Ajouter un rappel<span className="sr-only"> pour {r.merchant}</span>
+                      </button>
                     </td>
                   </tr>
                 );

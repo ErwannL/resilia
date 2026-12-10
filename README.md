@@ -47,3 +47,7 @@ Il produit des captures dans `demo/screenshots/` (versionnées) et une vidéo
 1280×720 dans `demo/output/` (ignorée par git). Le workflow GitHub « demo »
 publie l'artifact `resilia-demo`. Détails, captures et liste honnête de ce qui
 ne marche pas encore : [`demo/DEMO.md`](demo/DEMO.md).
+
+## Rappels et bilan PDF
+
+Sur `#/tableau`, chaque abonnement affiche sa prochaine échéance estimée et un bouton « Ajouter un rappel » qui télécharge un fichier `.ics` (délai de 1, 3 ou 7 jours). « Exporter le bilan (PDF) » génère un PDF dans le navigateur avec pdf-lib. Tout est créé localement par Blob : aucune notification, aucun stockage, rien d’envoyé. Les dates sont des estimations (dernier prélèvement + périodicité).

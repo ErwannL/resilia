@@ -75,7 +75,8 @@ a.button:hover { color: var(--primary-fg); }
 .summary .highlight { border-color: var(--ok); border-width: 2px; }
 .summary dt { color: var(--muted); font-size: .9rem; }
 .summary dd { margin: 0; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.dash-table { min-width: 44rem; }
+.dash-table { min-width: 62rem; }
+.actions-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 1rem 0 .5rem; }
 .bar-row { display: flex; align-items: center; gap: .5rem; min-width: 9rem; }
 .bar-track { flex: 1; height: .75rem; background: #e3e8f0; border-radius: 999px; overflow: hidden; }
 .bar-fill { height: 100%; background: var(--primary); }
