@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ImportPage } from './pages/ImportPage';
 import { Placeholder } from './pages/Placeholder';
+import { LetterPage } from './pages/LetterPage';
+import { LegalNoticePage } from './pages/LegalNoticePage';
+import { PrivacyPage } from './pages/PrivacyPage';
+import { SiteFooter } from './components/SiteFooter';
 import { ROUTES, useHashRoute } from './router';
 import type { Transaction } from './lib/import';
 import { detectSubscriptions } from './lib/detect';
@@ -68,13 +72,17 @@ export function App() {
           <ImportPage transactions={transactions} onTransactions={setTransactions} />
         ) : route === '/tableau' ? (
           <DashboardPage toCancel={toCancel} onToggle={toggleCancel} />
+        ) : route === '/lettre' ? (
+          <LetterPage />
+        ) : route === '/mentions-legales' ? (
+          <LegalNoticePage />
+        ) : route === '/confidentialite' ? (
+          <PrivacyPage />
         ) : (
           <Placeholder title={current?.label ?? ''} />
         )}
       </main>
-      <footer className="site-footer">
-        <p>Vos relevés sont traités dans votre navigateur : aucune donnée n’est envoyée.</p>
-      </footer>
+      <SiteFooter />
     </DetectionContext.Provider>
   );
 }

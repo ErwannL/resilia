@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 export const ROUTES = [
   { path: '/', label: 'Import' },
@@ -24,4 +24,20 @@ export function useHashRoute(): RoutePath {
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
   return route;
+}
+
+/** Paramètres de requête portés par le hash, ex. `#/lettre?merchant=Netflix`. */
+export function parseHashParams(hash: string): URLSearchParams {
+  const i = hash.indexOf('?');
+  return new URLSearchParams(i >= 0 ? hash.slice(i + 1) : '');
+}
+
+export function useHashParams(): URLSearchParams {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const onChange = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  }, []);
+  return useMemo(() => parseHashParams(hash), [hash]);
 }
