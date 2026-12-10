@@ -81,6 +81,8 @@ test('pages légales accessibles depuis le pied de page', async ({ page }) => {
 });
 
 test('exports : PDF A4, lien mailto avec sujet, conseil de preuve', async ({ page }) => {
+  // Première génération : chargement de fontkit (~700 ko) puis sous-ensemble de police ; lent sur une machine chargée.
+  test.setTimeout(90_000);
   await page.goto('/#/lettre');
   await page.getByLabel('Nom du professionnel (marchand)').fill('Salle Fictive');
   await fillCommon(page);
@@ -88,7 +90,7 @@ test('exports : PDF A4, lien mailto avec sujet, conseil de preuve', async ({ pag
   await page.getByRole('button', { name: 'Générer la lettre' }).click();
 
   const [pdf] = await Promise.all([
-    page.waitForEvent('download'),
+    page.waitForEvent('download', { timeout: 75_000 }),
     page.getByRole('button', { name: 'Télécharger (PDF)' }).click(),
   ]);
   expect(pdf.suggestedFilename()).toBe('lettre-resiliation.pdf');

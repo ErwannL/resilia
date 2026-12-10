@@ -6,6 +6,7 @@ import {
 import { MIN_CONFIDENCE } from '../lib/detect/types';
 import { useHashParams } from '../router';
 import { useDetection } from '../state/DetectionContext';
+import { saveBlob } from '../lib/download';
 
 const OTHER = '__autre__';
 
@@ -66,12 +67,7 @@ export function LetterPage() {
 
   function download() {
     if (!letter) return;
-    const url = URL.createObjectURL(new Blob([letter], { type: 'text/plain;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'lettre-resiliation.txt';
-    a.click();
-    URL.revokeObjectURL(url);
+    saveBlob(letter, 'text/plain;charset=utf-8', 'lettre-resiliation.txt');
     setStatus('Fichier lettre-resiliation.txt téléchargé.');
   }
 
@@ -81,12 +77,7 @@ export function LetterPage() {
     try {
       const { buildLetterPdf } = await import('../lib/letter/pdf');
       const bytes = await buildLetterPdf(letter, { title: `Résiliation - ${merchant.trim()}` });
-      const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'lettre-resiliation.pdf';
-      a.click();
-      URL.revokeObjectURL(url);
+      saveBlob(bytes as BlobPart, 'application/pdf', 'lettre-resiliation.pdf');
       setStatus('Fichier lettre-resiliation.pdf téléchargé.');
     } catch {
       setStatus('Export PDF impossible dans ce navigateur : utilisez « Imprimer » puis « Enregistrer au format PDF ».');

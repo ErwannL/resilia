@@ -3,15 +3,8 @@ import { PERIOD_LABELS } from '../lib/detect';
 import { buildRows, computeSavings, computeTotals, formatEuro, letterHref } from '../lib/dashboard';
 import { DEFAULT_LEAD_DAYS, DEFAULT_REMINDER_TIME, REMINDER_LEAD_DAYS, REMINDER_TIMES, buildIcs, type ReminderEvent } from '../lib/reminders';
 import { useDetection } from '../state/DetectionContext';
+import { saveBlob } from '../lib/download';
 
-function saveBlob(content: BlobPart, type: string, filename: string): void {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 function frDay(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
