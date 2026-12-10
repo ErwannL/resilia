@@ -58,7 +58,7 @@ test('routes par hash', async ({ page }) => {
   await page.goto('/#/confidentialite');
   await expect(page.getByRole('heading', { name: 'Confidentialité' })).toBeVisible();
   await page.goto('/#/tableau');
-  await expect(page.getByText('À venir.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tableau de bord' })).toBeVisible();
 });
 
 test('affiche les abonnements détectés avec l’alerte de hausse StreamFlix', async ({ page }) => {

@@ -11,7 +11,8 @@ export const ROUTES = [
 export type RoutePath = (typeof ROUTES)[number]['path'];
 
 export function parseHash(hash: string): RoutePath {
-  const p = hash.replace(/^#/, '') || '/';
+  // La partie « ?query » (ex. #/lettre?merchant=…) n'intervient pas dans le choix de la page.
+  const p = (hash.replace(/^#/, '').split('?')[0] ?? '') || '/';
   return ROUTES.find((r) => r.path === p)?.path ?? '/';
 }
 
