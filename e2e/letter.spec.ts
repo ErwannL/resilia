@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const fixture = (name: string) => fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
@@ -64,4 +65,44 @@ test('pages légales accessibles depuis le pied de page', async ({ page }) => {
   await page.getByRole('contentinfo').getByRole('link', { name: 'Politique de confidentialité' }).click();
   await expect(page).toHaveURL(/#\/confidentialite$/);
   await expect(page.getByRole('heading', { name: 'Aucun cookie, aucun traceur' })).toBeVisible();
+});
+
+test('exports : PDF A4, lien mailto avec sujet, conseil de preuve', async ({ page }) => {
+  await page.goto('/#/lettre');
+  await page.getByLabel('Nom du professionnel (marchand)').fill('Salle Fictive');
+  await fillCommon(page);
+  await page.getByLabel('E-mail du service client (optionnel)').fill('resiliation@salle-fictive.example');
+  await page.getByRole('button', { name: 'Générer la lettre' }).click();
+
+  const [pdf] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Télécharger (PDF)' }).click(),
+  ]);
+  expect(pdf.suggestedFilename()).toBe('lettre-resiliation.pdf');
+  const bytes = await readFile(await pdf.path());
+  expect(bytes.subarray(0, 4).toString('latin1')).toBe('%PDF');
+  await expect(page.getByRole('status').filter({ hasText: 'lettre-resiliation.pdf' })).toBeVisible();
+
+  const mail = page.getByRole('link', { name: 'Préparer un e-mail' });
+  const href = (await mail.getAttribute('href')) ?? '';
+  expect(href.startsWith('mailto:resiliation@salle-fictive.example?subject=')).toBe(true);
+  const url = new URL(href);
+  expect(url.searchParams.get('subject')).toContain('Salle Fictive');
+  expect(url.searchParams.get('body')).toContain('Camille Test');
+
+  await expect(page.getByTestId('conseil-preuve')).toContainText('recommandé avec accusé de réception');
+  await expect(page.getByTestId('conseil-preuve')).toContainText('espace de résiliation en ligne du professionnel');
+  // Les boutons existants restent présents.
+  for (const name of ['Copier', 'Télécharger (.txt)', 'Imprimer']) await expect(page.getByRole('button', { name })).toBeVisible();
+});
+
+test('mailto sans adresse saisie : lien utilisable, adresse invalide signalée', async ({ page }) => {
+  await page.goto('/#/lettre');
+  await page.getByLabel('Nom du professionnel (marchand)').fill('Salle Fictive');
+  await fillCommon(page);
+  await page.getByRole('button', { name: 'Générer la lettre' }).click();
+  await expect(page.getByRole('link', { name: 'Préparer un e-mail' })).toHaveAttribute('href', /^mailto:\?subject=/);
+  await page.getByLabel('E-mail du service client (optionnel)').fill('pas-une-adresse');
+  await expect(page.getByText('n’a pas l’air valide')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Préparer un e-mail' })).toHaveAttribute('href', /^mailto:\?subject=/);
 });

@@ -2,6 +2,11 @@
 
 export const REMINDER_LEAD_DAYS = [1, 3, 7] as const;
 export const DEFAULT_LEAD_DAYS = 3;
+/** Heures de rappel proposées (heure locale de l'agenda, format HH:MM). */
+export const REMINDER_TIMES = ['08:00', '09:00', '12:00', '18:00'] as const;
+export const DEFAULT_REMINDER_TIME = '09:00';
+/** Durée de l'événement, en minutes. */
+export const EVENT_MINUTES = 15;
 
 export interface ReminderEvent {
   /** Identifiant stable de l'abonnement (sert à l'UID). */
@@ -16,6 +21,8 @@ export interface ReminderEvent {
 export interface IcsOptions {
   /** Nombre de jours avant l'échéance pour l'alarme. */
   leadDays: number;
+  /** Heure du rappel (HH:MM, heure locale flottante). Défaut : 09:00. */
+  time?: string;
   /** Horodatage de création, injectable pour les tests. */
   now?: Date;
 }
@@ -78,7 +85,25 @@ function normalizeLead(n: number): number {
   return Number.isFinite(n) && n >= 0 ? Math.floor(n) : DEFAULT_LEAD_DAYS;
 }
 
-function vevent(ev: ReminderEvent, leadDays: number, stamp: string): string[] {
+function normalizeTime(t: string | undefined): { h: number; m: number } {
+  const match = /^(\d{2}):(\d{2})$/.exec(t ?? '');
+  const h = Number(match?.[1]);
+  const m = Number(match?.[2]);
+  if (match && h < 24 && m < 60) return { h, m };
+  return { h: 9, m: 0 };
+}
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** Date-heure locale flottante (sans fuseau ni « Z ») : AAAAMMJJTHHMMSS, + `plusMinutes` (peut passer minuit). */
+function floatingDateTime(iso: string, h: number, m: number, plusMinutes = 0): string {
+  const total = h * 60 + m + plusMinutes;
+  const day = addDays(iso, Math.floor(total / 1440));
+  const rest = total % 1440;
+  return `${compactDate(day)}T${pad2(Math.floor(rest / 60))}${pad2(rest % 60)}00`;
+}
+
+function vevent(ev: ReminderEvent, leadDays: number, time: { h: number; m: number }, stamp: string): string[] {
   const summary = `Renouvellement ${ev.merchant}`;
   const amount = ev.amountLabel ? ` d’environ ${ev.amountLabel}` : '';
   const description = `Prélèvement${amount} estimé le ${ev.date} pour ${ev.merchant}. Date estimée à partir de votre relevé : à vérifier.`;
@@ -86,8 +111,8 @@ function vevent(ev: ReminderEvent, leadDays: number, stamp: string): string[] {
     'BEGIN:VEVENT',
     `UID:${eventUid(ev)}`,
     `DTSTAMP:${stamp}`,
-    `DTSTART;VALUE=DATE:${compactDate(ev.date)}`,
-    `DTEND;VALUE=DATE:${compactDate(addDays(ev.date, 1))}`,
+    `DTSTART:${floatingDateTime(ev.date, time.h, time.m)}`,
+    `DTEND:${floatingDateTime(ev.date, time.h, time.m, EVENT_MINUTES)}`,
     `SUMMARY:${escapeIcsText(summary)}`,
     `DESCRIPTION:${escapeIcsText(description)}`,
     'TRANSP:TRANSPARENT',
@@ -103,6 +128,7 @@ function vevent(ev: ReminderEvent, leadDays: number, stamp: string): string[] {
 /** Construit un calendrier iCalendar complet (lignes séparées par CRLF, CRLF final). */
 export function buildIcs(events: readonly ReminderEvent[], options: IcsOptions): string {
   const leadDays = normalizeLead(options.leadDays);
+  const time = normalizeTime(options.time);
   const stamp = utcStamp(options.now ?? new Date());
   const lines = [
     'BEGIN:VCALENDAR',
@@ -110,7 +136,7 @@ export function buildIcs(events: readonly ReminderEvent[], options: IcsOptions):
     'PRODID:-//RESILIA//Rappels de renouvellement//FR',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    ...events.flatMap((ev) => vevent(ev, leadDays, stamp)),
+    ...events.flatMap((ev) => vevent(ev, leadDays, time, stamp)),
     'END:VCALENDAR',
   ];
   return lines.map(foldLine).join('\r\n') + '\r\n';

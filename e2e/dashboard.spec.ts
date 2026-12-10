@@ -88,3 +88,26 @@ test('rappels .ics et bilan PDF téléchargeables', async ({ page }) => {
   expect(pdfText.startsWith('%PDF')).toBe(true);
   expect(pdfText).not.toContain('FR7630004000031234567890143');
 });
+
+test('heure du rappel : 09:00 par défaut, choix reflété dans le .ics', async ({ page }) => {
+  await importBnp(page);
+  const read = async (d: import('@playwright/test').Download) => readFile(await d.path(), 'utf8');
+  const get = async () => {
+    const [d] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Tous les rappels (.ics)' }).click(),
+    ]);
+    return read(d);
+  };
+  await expect(page.getByLabel('Heure du rappel')).toHaveValue('09:00');
+  const byDefault = await get();
+  expect(byDefault).toMatch(/DTSTART:\d{8}T090000\r\n/);
+  expect(byDefault).toMatch(/DTEND:\d{8}T091500\r\n/);
+  expect(byDefault).not.toContain('VALUE=DATE');
+
+  await page.getByLabel('Heure du rappel').selectOption('18:00');
+  await page.getByLabel(/Me rappeler/).selectOption('1');
+  const evening = await get();
+  expect(evening).toMatch(/DTSTART:\d{8}T180000\r\n/);
+  expect(evening).toContain('TRIGGER:-P1D');
+});

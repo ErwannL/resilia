@@ -100,7 +100,9 @@ publie l'artifact `resilia-demo` (vidéo et captures).
   n'est pas un lien direct vers l'article (Légifrance refuse les accès automatisés : identifiant d'article non vérifiable ici).
 - **Mentions légales à compléter** : éditeur et hébergeur sont encore des champs
   « [À compléter par l'éditeur] ».
-- **Rappels sans notification** : les rappels avant renouvellement sont des fichiers .ics à importer dans son agenda ; les échéances sont estimées (dernier prélèvement + périodicité) et l'alarme est « toute la journée ». Le bilan PDF tronque les libellés longs et remplace les caractères hors WinAnsi par « ? ».
+- **Rappels sans notification** : les rappels avant renouvellement sont des fichiers .ics à importer dans son agenda ; les échéances sont estimées (dernier prélèvement + périodicité). L'événement est à heure fixe locale (09:00 par défaut) mais c'est l'agenda de l'utilisateur qui prévient : RÉSILIA n'envoie aucune notification.
+- **Police des PDF limitée au latin** : le bilan et la lettre en PDF embarquent Inter (sous-ensemble latin). Accents, « € » et puces s'affichent ; les flèches et symboles absents de la police sont remplacés (« -> », « OK »), et les écritures non latines (japonais, cyrillique, grec, latin étendu rare) sont remplacées par « […] » dans le PDF.
+- **Pas d'envoi recommandé intégré** : la lettre se télécharge (.txt, PDF), s'imprime ou ouvre l'application de messagerie via un lien `mailto:` (pièce jointe à ajouter à la main, lien raccourci si trop long). L'envoi en recommandé (avec accusé de réception) relève d'un service payant tiers non intégré : RÉSILIA se contente de rappeler ce conseil de preuve.
 - **Aucun déploiement public** : l'application ne tourne qu'en local ou en CI ; la mise en ligne attend les mentions légales (carte Orqea #314).
 - **Navigateurs** : les e2e et l'audit d'accessibilité (axe, WCAG AA) tournent sur Chromium seulement ; Firefox et Safari ne sont pas testés automatiquement.
 
@@ -109,5 +111,3 @@ publie l'artifact `resilia-demo` (vidéo et captures).
   est voulu pour la confidentialité mais oblige à réimporter à chaque visite.
 - **Données de démo uniques** : la démo n'illustre que le profil BNP fictif ; les
   autres profils et le PDF sont couverts par les tests, pas par les captures.
-- **Lettre non envoyée** : l'application génère un texte à télécharger (.txt) ;
-  aucun envoi (courrier, e-mail) ni recommandé n'est proposé.

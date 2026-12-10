@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { buildLetter, CONTRACT_TYPE_LABELS, CONTRACT_TYPES, DISCLAIMER, LetterInputError, type ContractType } from '../lib/letter';
+import {
+  buildLetter, buildMailto, CONTRACT_TYPE_LABELS, CONTRACT_TYPES, DISCLAIMER, LetterInputError, mailtoSubject, type ContractType,
+} from '../lib/letter';
 import { MIN_CONFIDENCE } from '../lib/detect/types';
 import { useHashParams } from '../router';
 import { useDetection } from '../state/DetectionContext';
@@ -26,6 +28,7 @@ export function LetterPage() {
   const [address, setAddress] = useState('');
   const [customerRef, setCustomerRef] = useState('');
   const [serviceAddress, setServiceAddress] = useState('');
+  const [serviceEmail, setServiceEmail] = useState('');
   const [effectiveDate, setEffectiveDate] = useState('');
   const [reason, setReason] = useState('');
   const [contractType, setContractType] = useState<ContractType>('other');
@@ -70,6 +73,29 @@ export function LetterPage() {
     URL.revokeObjectURL(url);
     setStatus('Fichier lettre-resiliation.txt téléchargé.');
   }
+
+  async function downloadPdf() {
+    if (!letter) return;
+    setStatus('Génération du PDF…');
+    try {
+      const { buildLetterPdf } = await import('../lib/letter/pdf');
+      const bytes = await buildLetterPdf(letter, { title: `Résiliation - ${merchant.trim()}` });
+      const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'lettre-resiliation.pdf';
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus('Fichier lettre-resiliation.pdf téléchargé.');
+    } catch {
+      setStatus('Export PDF impossible dans ce navigateur : utilisez « Imprimer » puis « Enregistrer au format PDF ».');
+    }
+  }
+
+  const mailto = useMemo(
+    () => (letter ? buildMailto({ to: serviceEmail, subject: mailtoSubject(merchant, customerRef), body: letter }) : null),
+    [letter, serviceEmail, merchant, customerRef],
+  );
 
   return (
     <section className="letter-page">
@@ -138,6 +164,20 @@ export function LetterPage() {
           <textarea id="l-service" rows={3} value={serviceAddress} onChange={(e) => setServiceAddress(e.target.value)} />
         </div>
         <div className="field">
+          <label htmlFor="l-email">E-mail du service client (optionnel)</label>
+          <input
+            id="l-email"
+            type="email"
+            value={serviceEmail}
+            onChange={(e) => setServiceEmail(e.target.value)}
+            autoComplete="off"
+            aria-describedby="l-email-help"
+          />
+          <p id="l-email-help" className="muted small">
+            Sert uniquement à pré-remplir votre application de messagerie ; RÉSILIA n’envoie rien.
+          </p>
+        </div>
+        <div className="field">
           <label htmlFor="l-date">Date d’effet</label>
           <input id="l-date" type="date" value={effectiveDate} onChange={(e) => setEffectiveDate(e.target.value)} />
         </div>
@@ -169,10 +209,24 @@ export function LetterPage() {
           </div>
           <div className="letter-actions">
             <button type="button" className="button" onClick={copy}>Copier</button>
+            <button type="button" className="button ghost" onClick={() => void downloadPdf()}>Télécharger (PDF)</button>
             <button type="button" className="button ghost" onClick={download}>Télécharger (.txt)</button>
+            {mailto && <a className="button ghost" href={mailto.href}>Préparer un e-mail</a>}
             <button type="button" className="button ghost" onClick={() => window.print()}>Imprimer</button>
           </div>
           <p className="status" role="status">{status}</p>
+          {mailto?.truncated && (
+            <p className="muted small" role="note" data-testid="mailto-trop-long">
+              La lettre est trop longue pour un lien e-mail : le corps a été raccourci. Copiez la lettre complète ou joignez le PDF.
+            </p>
+          )}
+          {mailto?.invalidAddress && (
+            <p className="muted small" role="note">L’adresse e-mail saisie n’a pas l’air valide : elle n’a pas été ajoutée au message.</p>
+          )}
+          <p className="muted small" data-testid="conseil-preuve">
+            Conseil pratique (non juridique) : pour garder une preuve, envoyez la lettre en recommandé avec accusé de réception ou
+            utilisez l’espace de résiliation en ligne du professionnel.
+          </p>
         </section>
       ) : (
         <div className="paper-empty">

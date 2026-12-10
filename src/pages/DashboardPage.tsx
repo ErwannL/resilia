@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { PERIOD_LABELS } from '../lib/detect';
 import { buildRows, computeSavings, computeTotals, formatEuro, letterHref } from '../lib/dashboard';
-import { DEFAULT_LEAD_DAYS, REMINDER_LEAD_DAYS, buildIcs, type ReminderEvent } from '../lib/reminders';
+import { DEFAULT_LEAD_DAYS, DEFAULT_REMINDER_TIME, REMINDER_LEAD_DAYS, REMINDER_TIMES, buildIcs, type ReminderEvent } from '../lib/reminders';
 import { useDetection } from '../state/DetectionContext';
 
 function saveBlob(content: BlobPart, type: string, filename: string): void {
@@ -32,6 +32,7 @@ interface Props {
 export function DashboardPage({ toCancel, onToggle }: Props) {
   const detection = useDetection();
   const [leadDays, setLeadDays] = useState<number>(DEFAULT_LEAD_DAYS);
+  const [reminderTime, setReminderTime] = useState<string>(DEFAULT_REMINDER_TIME);
   const [status, setStatus] = useState('');
 
   if (!detection) {
@@ -68,7 +69,7 @@ export function DashboardPage({ toCancel, onToggle }: Props) {
   });
 
   function downloadReminders(list: ReminderEvent[], filename: string) {
-    saveBlob(buildIcs(list, { leadDays }), 'text/calendar;charset=utf-8', filename);
+    saveBlob(buildIcs(list, { leadDays, time: reminderTime }), 'text/calendar;charset=utf-8', filename);
     setStatus(`Fichier ${filename} téléchargé : ouvrez-le avec votre agenda.`);
   }
 
@@ -118,6 +119,16 @@ export function DashboardPage({ toCancel, onToggle }: Props) {
               {REMINDER_LEAD_DAYS.map((n) => (
                 <option key={n} value={n}>
                   {n} jour{n > 1 ? 's' : ''} avant
+                </option>
+              ))}
+            </select>
+          </label>
+          <label htmlFor="reminder-time">
+            Heure du rappel{' '}
+            <select id="reminder-time" value={reminderTime} onChange={(e) => setReminderTime(e.target.value)}>
+              {REMINDER_TIMES.map((t) => (
+                <option key={t} value={t}>
+                  {t.replace(':', ' h ')}
                 </option>
               ))}
             </select>
