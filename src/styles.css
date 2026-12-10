@@ -1134,6 +1134,122 @@ tr.is-cancelled th {
   display: none;
 }
 
+/* --- Coffre local chiffré (facultatif) ----------------------------------- */
+.vault {
+  width: min(72rem, calc(100% - 2rem));
+  margin: 0.9rem auto 0;
+  padding: 0.85rem 1.25rem;
+  border-color: rgba(143, 128, 255, 0.35);
+}
+.vault-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+.vault-title,
+.vault summary {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 0;
+}
+.vault .kicker {
+  margin-bottom: 0.3rem;
+  color: var(--uv);
+}
+.vault-icon {
+  flex: none;
+  color: var(--uv);
+}
+.vault summary {
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius-sm);
+}
+.vault summary::-webkit-details-marker {
+  display: none;
+}
+.vault summary h2 {
+  font-size: 1rem;
+  margin: 0;
+  letter-spacing: 0;
+}
+.vault-toggle {
+  margin-left: auto;
+  font: 500 0.8rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0.45rem 0.8rem;
+  white-space: nowrap;
+}
+.vault details[open] .vault-toggle {
+  color: var(--uv);
+  border-color: rgba(143, 128, 255, 0.6);
+}
+.vault-intro {
+  max-width: 52rem;
+  margin: 1rem 0 0;
+}
+.vault-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.4rem 1rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+.vault-consent,
+.vault-submit {
+  grid-column: 1 / -1;
+}
+.vault-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem;
+}
+.vault-actions .field {
+  min-width: min(16rem, 100%);
+}
+.vault-confirm {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+.vault-confirm p {
+  margin: 0 0 0.6rem;
+}
+.strength {
+  margin: 0;
+  font: 500 0.75rem/1.4 var(--font-mono);
+  color: var(--text-2);
+}
+.strength.s0 {
+  color: var(--plasma);
+}
+.strength.s2,
+.strength.s3 {
+  color: var(--volt);
+}
+.vault-status {
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-2);
+}
+.vault-status:empty {
+  margin: 0;
+}
+.vault-status.ok {
+  color: var(--volt);
+}
+.vault-status.error {
+  color: var(--plasma);
+}
+
 /* --- Pages légales -------------------------------------------------------- */
 .legal-page {
   max-width: 48rem;

@@ -101,53 +101,62 @@ export function VaultPanel({ transactions, toCancel, onRestore, present, onPrese
   }
 
   const status = (
-    <p role={message?.kind === 'error' ? 'alert' : 'status'} aria-live="polite" className="muted">
+    <p role={message?.kind === 'error' ? 'alert' : 'status'} aria-live="polite" className={`vault-status ${message?.kind ?? ''}`}>
       {message?.text}
     </p>
   );
 
   const deleteBox = present && deletePrompt && (
-    <div role="group" aria-label="Confirmer la suppression du coffre">
+    <div className="vault-confirm" role="group" aria-label="Confirmer la suppression du coffre">
       <p>Supprimer aussi le coffre chiffré enregistré sur cet appareil ? Cette action est définitive.</p>
-      <button type="button" className="button" onClick={() => void onDelete()} disabled={busy}>
-        Oui, supprimer le coffre
-      </button>{' '}
-      <button type="button" className="button ghost" onClick={() => onDeletePrompt(false)}>
-        Non, le garder
-      </button>
+      <div className="vault-actions">
+        <button type="button" className="button" onClick={() => void onDelete()} disabled={busy}>
+          Oui, supprimer le coffre
+        </button>
+        <button type="button" className="button ghost" onClick={() => onDeletePrompt(false)}>
+          Non, le garder
+        </button>
+      </div>
     </div>
   );
 
   if (present) {
     return (
-      <section className="glass" aria-label="Coffre local chiffré" style={{ margin: '1rem auto', maxWidth: '60rem', padding: '1rem 1.25rem' }}>
-        <span className="kicker">Coffre local</span>
-        <p>Une analyse chiffrée est enregistrée sur cet appareil.</p>
-        {!transactions && (
-          <form onSubmit={(e) => void onOpen(e)}>
-            <div className="field">
-              <label htmlFor={`${ids}-open`}>Phrase secrète du coffre</label>
-              <input
-                id={`${ids}-open`}
-                type="password"
-                autoComplete="current-password"
-                value={openPhrase}
-                onChange={(e) => setOpenPhrase(e.target.value)}
-              />
-            </div>
-            <button type="submit" className="button" disabled={busy || !openPhrase}>
-              Ouvrir
-            </button>{' '}
+      <section className="vault glass" aria-label="Coffre local chiffré">
+        <div className="vault-bar">
+          <p className="vault-title">
+            <LockIcon />
+            <span>
+              <span className="kicker">Coffre local</span>
+              Une analyse chiffrée est enregistrée sur cet appareil.
+            </span>
+          </p>
+          {!transactions && (
+            <form className="vault-actions" onSubmit={(e) => void onOpen(e)}>
+              <div className="field">
+                <label htmlFor={`${ids}-open`}>Phrase secrète du coffre</label>
+                <input
+                  id={`${ids}-open`}
+                  type="password"
+                  autoComplete="current-password"
+                  value={openPhrase}
+                  onChange={(e) => setOpenPhrase(e.target.value)}
+                />
+              </div>
+              <button type="submit" className="button" disabled={busy || !openPhrase}>
+                {busy ? 'Déchiffrement…' : 'Ouvrir'}
+              </button>
+              <button type="button" className="button ghost" onClick={() => onDeletePrompt(true)} disabled={busy}>
+                Supprimer le coffre
+              </button>
+            </form>
+          )}
+          {transactions && !deletePrompt && (
             <button type="button" className="button ghost" onClick={() => onDeletePrompt(true)} disabled={busy}>
               Supprimer le coffre
             </button>
-          </form>
-        )}
-        {transactions && !deletePrompt && (
-          <button type="button" className="button ghost" onClick={() => onDeletePrompt(true)} disabled={busy}>
-            Supprimer le coffre
-          </button>
-        )}
+          )}
+        </div>
         {deleteBox}
         {status}
       </section>
@@ -157,55 +166,75 @@ export function VaultPanel({ transactions, toCancel, onRestore, present, onPrese
   if (!transactions) return <div aria-live="polite">{message && status}</div>;
 
   return (
-    <section className="glass" aria-label="Coffre local chiffré" style={{ margin: '1rem auto', maxWidth: '60rem', padding: '1rem 1.25rem' }}>
-      <span className="kicker">Coffre local (facultatif)</span>
-      <h2>Garder cette analyse sur cet appareil ?</h2>
-      <p className="muted">
-        Par défaut, rien n’est stocké : tout disparaît au rechargement. Si vous le souhaitez, l’analyse peut être
-        enregistrée chiffrée dans ce navigateur. La phrase secrète n’est jamais stockée : si vous la perdez, les données
-        sont irrécupérables.
-      </p>
-      <form onSubmit={(e) => void onSave(e)}>
-        <div className="field checkbox">
-          <input id={`${ids}-consent`} type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-          <label htmlFor={`${ids}-consent`}>
-            J’accepte que mes transactions soient enregistrées, chiffrées, dans ce navigateur
-          </label>
-        </div>
-        <div className="field">
-          <label htmlFor={`${ids}-phrase`}>Phrase secrète (au moins {MIN_PASSPHRASE_LENGTH} caractères)</label>
-          <input
-            id={`${ids}-phrase`}
-            type="password"
-            autoComplete="new-password"
-            value={phrase}
-            onChange={(e) => setPhrase(e.target.value)}
-            aria-describedby={`${ids}-strength`}
-          />
-          <p id={`${ids}-strength`} className="muted" aria-live="polite">
-            {phrase ? `Solidité : ${strength.label}` : ' '}
-          </p>
-        </div>
-        <div className="field">
-          <label htmlFor={`${ids}-confirm`}>Confirmer la phrase secrète</label>
-          <input
-            id={`${ids}-confirm`}
-            type="password"
-            autoComplete="new-password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-          />
-          {confirm && phrase !== confirm && (
-            <p role="alert" className="muted">
-              Les deux phrases ne sont pas identiques.
+    <section className="vault glass" aria-label="Coffre local chiffré">
+      <details>
+        <summary>
+          <LockIcon />
+          <span>
+            <span className="kicker">Coffre local (facultatif)</span>
+            <h2>Garder cette analyse sur cet appareil ?</h2>
+          </span>
+          <span className="vault-toggle" aria-hidden="true">
+            Configurer
+          </span>
+        </summary>
+        <p className="muted vault-intro">
+          Par défaut, rien n’est stocké : tout disparaît au rechargement. Si vous le souhaitez, l’analyse peut être
+          enregistrée chiffrée (AES-256) dans ce navigateur. La phrase secrète n’est jamais stockée : si vous la perdez,
+          les données sont irrécupérables.
+        </p>
+        <form className="vault-form" onSubmit={(e) => void onSave(e)}>
+          <div className="field checkbox vault-consent">
+            <input id={`${ids}-consent`} type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+            <label htmlFor={`${ids}-consent`}>
+              J’accepte que mes transactions soient enregistrées, chiffrées, dans ce navigateur
+            </label>
+          </div>
+          <div className="field">
+            <label htmlFor={`${ids}-phrase`}>Phrase secrète (au moins {MIN_PASSPHRASE_LENGTH} caractères)</label>
+            <input
+              id={`${ids}-phrase`}
+              type="password"
+              autoComplete="new-password"
+              value={phrase}
+              onChange={(e) => setPhrase(e.target.value)}
+              aria-describedby={`${ids}-strength`}
+            />
+            <p id={`${ids}-strength`} className={`strength s${strength.score}`} aria-live="polite">
+              {phrase ? `Solidité : ${strength.label}` : '\u00a0'}
             </p>
-          )}
-        </div>
-        <button type="submit" className="button" disabled={!canSave}>
-          Chiffrer et enregistrer
-        </button>
-      </form>
+          </div>
+          <div className="field">
+            <label htmlFor={`${ids}-confirm`}>Confirmer la phrase secrète</label>
+            <input
+              id={`${ids}-confirm`}
+              type="password"
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+            />
+            <p className="strength s0" role={confirm && phrase !== confirm ? 'alert' : undefined}>
+              {confirm && phrase !== confirm ? 'Les deux phrases ne sont pas identiques.' : '\u00a0'}
+            </p>
+          </div>
+          <div className="vault-submit">
+            <button type="submit" className="button" disabled={!canSave}>
+              {busy ? 'Chiffrement…' : 'Chiffrer et enregistrer'}
+            </button>
+          </div>
+        </form>
+      </details>
       {status}
     </section>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg className="vault-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="12" cy="15.5" r="1.4" fill="currentColor" />
+    </svg>
   );
 }

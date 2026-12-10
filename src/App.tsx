@@ -102,18 +102,20 @@ export function App() {
         </nav>
       </header>
       <PrivacyBanner onClear={clearAll} />
-      <VaultPanel
-        transactions={transactions}
-        toCancel={toCancel}
-        onRestore={(p) => {
-          setTransactions(p.transactions);
-          setToCancel(new Set(p.toCancel));
-        }}
-        present={vaultPresent}
-        onPresence={setVaultPresent}
-        deletePrompt={deletePrompt}
-        onDeletePrompt={setDeletePrompt}
-      />
+      {route === '/' && (
+        <VaultPanel
+          transactions={transactions}
+          toCancel={toCancel}
+          onRestore={(p) => {
+            setTransactions(p.transactions);
+            setToCancel(new Set(p.toCancel));
+          }}
+          present={vaultPresent}
+          onPresence={setVaultPresent}
+          deletePrompt={deletePrompt}
+          onDeletePrompt={setDeletePrompt}
+        />
+      )}
       <main id="contenu" ref={mainRef} tabIndex={-1}>
         {route === '/tableau' ? (
           <DashboardPage toCancel={toCancel} onToggle={toggleCancel} />

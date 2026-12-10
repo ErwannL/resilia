@@ -28,7 +28,12 @@ async function loadSample(page: Page) {
   await expect(page.getByRole('table', { name: 'Transactions importées' })).toBeVisible();
 }
 
+async function openOffer(page: Page) {
+  await page.locator('summary', { hasText: 'Garder cette analyse sur cet appareil ?' }).click();
+}
+
 async function saveWithConsent(page: Page) {
+  await openOffer(page);
   await page.getByLabel(/J’accepte que mes transactions soient enregistrées/).check();
   await page.getByLabel('Phrase secrète (au moins 10 caractères)').fill(PHRASE);
   await page.getByLabel('Confirmer la phrase secrète').fill(PHRASE);
@@ -39,6 +44,7 @@ async function saveWithConsent(page: Page) {
 test('sans consentement, rien n’est écrit', async ({ page }) => {
   await loadSample(page);
   await expect(page.getByRole('heading', { name: 'Garder cette analyse sur cet appareil ?' })).toBeVisible();
+  await openOffer(page);
   await expect(page.getByLabel(/J’accepte que mes transactions soient enregistrées/)).not.toBeChecked();
   await page.getByLabel('Phrase secrète (au moins 10 caractères)').fill(PHRASE);
   await page.getByLabel('Confirmer la phrase secrète').fill(PHRASE);
