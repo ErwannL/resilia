@@ -22,6 +22,19 @@ npm run dev        # serveur de développement
 | `npm run demo` | démo scénarisée : vidéo et captures dans `demo/` (voir ci-dessous) |
 | `npm run fixtures` | régénère les relevés FICTIFS dans `fixtures/` |
 
+## Direction artistique
+
+« Coupez les fils » : chaque abonnement est un fil qui draine le compte, RÉSILIA
+le tranche. Fond nuit profonde, aurore ultraviolette, **volt** (`#d4ff3a`) pour
+l'argent récupéré, **plasma** (`#ff5c93`) pour les fuites. Polices
+auto-hébergées (Unbounded, Inter, JetBrains Mono, licence OFL) : aucune
+ressource externe, compatible avec la CSP stricte. Animations en CSS pur,
+coupées si `prefers-reduced-motion`. Tableaux transformés en cartes sous
+48 rem. Contrastes WCAG AA vérifiés automatiquement par axe (`e2e/a11y.spec.ts`).
+
+Le bouton « Essayer avec un relevé fictif » charge un relevé inventé, lu par le
+même parseur que les vrais fichiers.
+
 ## Variables d'environnement
 
 Aucune. (`PW_CHROMIUM_PATH` est facultative, réservée aux tests e2e.)
