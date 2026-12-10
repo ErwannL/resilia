@@ -4,9 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="RÉSILIA détecte les abonnements oubliés dans vos relevés bancaires, directement dans votre navigateur." />
+    <!--
+      CSP stricte : aucune ressource externe. Seul ajout pour l'OCR local (tesseract.js) : 'wasm-unsafe-eval' dans
+      script-src, nécessaire pour compiler le module WebAssembly du moteur (WebAssembly.instantiate). Il n'autorise
+      PAS eval() ni new Function() ('unsafe-eval' reste absent). Worker, cœur et données de langue sont servis par
+      l'application (/ocr/*) : worker-src 'self' et connect-src 'self' suffisent, aucun CDN.
+    -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#05060b" />

@@ -14,6 +14,8 @@ export type ImportErrorCode =
   | 'AUCUNE_TRANSACTION'
   | 'PDF_SCANNE'
   | 'PDF_ILLISIBLE'
+  | 'OCR_AUCUNE_TRANSACTION'
+  | 'OCR_INDISPONIBLE'
   | 'FICHIER_TROP_GROS'
   | 'TROP_DE_FICHIERS';
 
@@ -25,6 +27,18 @@ export class ImportError extends Error {
     this.name = 'ImportError';
     this.code = code;
   }
+}
+
+/** Progression d'un import (utile surtout pour l'OCR, qui prend plusieurs secondes). */
+export interface ImportProgress {
+  /** Libellé français de l'étape en cours. */
+  stage: string;
+  /** Avancement global entre 0 et 1. */
+  ratio: number;
+}
+
+export interface ImportOptions {
+  onProgress?: (p: ImportProgress) => void;
 }
 
 export interface ImportResult {

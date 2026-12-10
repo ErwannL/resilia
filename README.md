@@ -21,6 +21,7 @@ npm run dev        # serveur de développement
 | `npm run build` | build de production dans `dist/` |
 | `npm run demo` | démo scénarisée : vidéo et captures dans `demo/` (voir ci-dessous) |
 | `npm run fixtures` | régénère les relevés FICTIFS dans `fixtures/` |
+| `npm run fixtures:ocr` | régénère le PDF scanné et la photo FICTIFS (Chromium + Playwright requis) |
 
 ## Direction artistique
 
@@ -49,8 +50,24 @@ aucune règle de réécriture n'est nécessaire.
 
 Les profils de banques (BNP Paribas, Société Générale, Crédit Agricole, LCL,
 Boursorama, Crédit Mutuel/CIC) sont des **approximations** à valider sur de
-vrais exports. Un format générique par heuristique sert de repli. Le PDF doit
-contenir du texte (pas d'OCR).
+vrais exports. Un format générique par heuristique sert de repli. Les PDF
+texte sont lus directement par pdf.js.
+
+### OCR local (PDF scanné, photo)
+
+Un PDF sans texte ou une image (JPG, PNG, WEBP) est lu par reconnaissance optique
+dans le navigateur avec tesseract.js (français) : aucune donnée n'est envoyée.
+Le worker, le cœur WebAssembly et les données de langue sont des fichiers de
+l'application (`public/ocr/`, copiés depuis `node_modules` par
+`scripts/copy-ocr-assets.ts`, lancé automatiquement avant `npm run dev` et
+`npm run build`) : aucune requête vers un CDN. Le moteur est chargé à la demande
+(import dynamique) : il n'alourdit pas le bundle principal ; au premier usage le
+navigateur télécharge environ 4,7 Mo (cœur 3,9 Mo + langue 0,7 Mo + worker 0,1 Mo, moins avec la compression du serveur), puis les met en cache. La CSP ajoute
+uniquement `'wasm-unsafe-eval'` à `script-src` (compilation WebAssembly, pas
+d'`eval`). Limites : qualité du scan (idéalement 200-300 dpi, page droite), temps
+de traitement (secondes à dizaines de secondes par page), montants à relire. Les
+tests : conversion mots OCR → transactions (`ocrParse.test.ts`), OCR réel sous Node
+(`ocr.integration.test.ts`) et parcours e2e (`e2e/ocr.spec.ts`).
 
 ## Démo
 
