@@ -43,6 +43,17 @@ test('affiche une alerte pour un fichier invalide', async ({ page }) => {
   await expect(page.getByRole('table', { name: 'Transactions importées' })).toHaveCount(0);
 });
 
+test('un export .xls est refusé avec la consigne de le réenregistrer en CSV', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel(/Choisir un fichier/).setInputFiles({
+    name: 'export_10_12_2026.xls',
+    mimeType: 'application/vnd.ms-excel',
+    buffer: Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0, 0, 0]),
+  });
+  await expect(page.getByRole('alert')).toContainText('réenregistrez-le en CSV');
+  await expect(page.getByRole('table', { name: 'Transactions importées' })).toHaveCount(0);
+});
+
 test('aucune requête réseau externe pendant un import', async ({ page, baseURL }) => {
   const external: string[] = [];
   page.on('request', (r) => {
